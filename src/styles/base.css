@@ -1,0 +1,112 @@
+:root {
+  --encre: #3b2418;
+  --encre-douce: #6b4a36;
+  --creme: #fff4e0;
+  --papier: #fffaf1;
+  --tomate: #e8452c;
+  --tomate-fonce: #b92f1c;
+  --moutarde: #f5b82e;
+  --moutarde-fonce: #c98a12;
+  --menthe: #3dbe8b;
+  --menthe-fonce: #23936a;
+  --nuit: #23324f;
+  --nuit-fonce: #151f33;
+  --bois: #c98446;
+  --titre: 'Lilita One', 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --texte: 'Nunito', system-ui, sans-serif;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--nuit-fonce);
+  font-family: var(--texte);
+  color: var(--encre);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  overscroll-behavior: none;
+}
+
+img { -webkit-user-drag: none; user-select: none; }
+
+button { font: inherit; color: inherit; }
+
+.cadre {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(245, 184, 46, 0.16), transparent 60%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0 18px, transparent 18px 36px),
+    var(--nuit-fonce);
+}
+
+.scene {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 720px;
+  height: 1400px;
+  transform: translate(-50%, -50%) scale(var(--echelle, 0.5));
+  transform-origin: 50% 50%;
+  overflow: hidden;
+  border-radius: 6px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+  background: var(--nuit);
+  contain: layout paint;
+}
+
+.ecran {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.ecran.entree { opacity: 0; transform: scale(1.03); }
+.ecran.sortie { opacity: 0; pointer-events: none; }
+
+/* Écran de chargement (avant le JavaScript) */
+#chargement {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 22px;
+  background: radial-gradient(circle at 50% 40%, #33476e, var(--nuit-fonce));
+  color: var(--creme);
+  font-family: system-ui, sans-serif;
+  transition: opacity 0.5s ease;
+}
+#chargement.fini { opacity: 0; pointer-events: none; }
+.chargement-logo {
+  font: 900 56px/1 'Lilita One', system-ui, sans-serif;
+  letter-spacing: 2px;
+  color: var(--creme);
+  text-shadow: 0 5px 0 var(--encre);
+}
+.chargement-logo span { color: var(--moutarde); }
+#chargement-barre {
+  width: 240px;
+  height: 18px;
+  border-radius: 99px;
+  border: 3px solid var(--creme);
+  overflow: hidden;
+}
+#chargement-barre i {
+  display: block;
+  height: 100%;
+  width: calc(var(--progres, 0) * 100%);
+  background: linear-gradient(90deg, var(--tomate), var(--moutarde));
+  transition: width 0.15s;
+}
+#chargement p { margin: 0; opacity: 0.75; font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

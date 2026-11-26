@@ -1,0 +1,162 @@
+/* ——— Mise en page de la partie (scène 720 × 1400) ——— */
+.jeu { background: var(--nuit); overflow: hidden; }
+.jeu-fond { position: absolute; left: 0; top: 0; width: 720px; height: 720px; object-fit: cover; object-position: 50% 0%; }
+.ciel-feu { position: absolute; left: 0; top: 0; width: 720px; height: 720px; background: linear-gradient(180deg, rgba(255, 120, 30, 0.55), rgba(232, 69, 44, 0.15) 70%, transparent); opacity: 0; transition: opacity 0.4s; pointer-events: none; mix-blend-mode: overlay; }
+.jeu.en-feu .ciel-feu { opacity: 1; }
+
+/* HUD */
+.hud { position: absolute; top: 0; left: 0; right: 0; height: 116px; z-index: 6; display: flex; align-items: center; gap: 14px; padding: 18px 22px 22px; background: linear-gradient(180deg, rgba(21, 31, 51, 0.75), transparent); }
+.hud .pastille { height: 60px; }
+.hud .pastille img { width: 50px; height: 50px; }
+.pastille-pieces { min-width: 168px; }
+.coeurs { display: flex; gap: 2px; margin-left: auto; }
+.coeur { width: 54px; height: 54px; object-fit: contain; filter: drop-shadow(0 3px 0 var(--encre)); transition: transform 0.3s, filter 0.3s, opacity 0.3s; }
+.coeur.perdu { filter: grayscale(1) brightness(0.7); opacity: 0.55; transform: scale(0.8) rotate(-12deg); }
+.hud .pause { width: 68px; height: 68px; }
+
+/* Clients */
+.salle { position: absolute; left: 0; top: 0; width: 720px; height: 720px; pointer-events: none; }
+.siege { position: absolute; left: var(--x); top: 168px; width: 178px; height: 470px; transform: translateX(-50%); }
+.client { position: absolute; left: 50%; bottom: 0; width: 230px; height: 230px; object-fit: contain; transform: translateX(-50%); transform-origin: 50% 100%; filter: drop-shadow(0 4px 0 rgba(21, 31, 51, 0.35)); animation: respire 2.6s ease-in-out infinite; }
+.siege:nth-child(2n) .client { animation-delay: -1.3s; }
+.siege.arrive .client { animation: arrive 0.8s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.siege.impatient .client { animation: impatient 0.5s ease-in-out infinite; }
+.siege.part .client { animation: part 0.9s ease-in forwards; }
+.siege.fache .client { filter: drop-shadow(0 0 0 transparent) sepia(1) saturate(4) hue-rotate(-30deg) brightness(0.9); }
+.siege.servi-anim .client { animation: servi 0.45s ease-out; }
+@keyframes respire { 0%, 100% { transform: translateX(-50%) scale(1, 1); } 50% { transform: translateX(-50%) scale(1.015, 0.985); } }
+@keyframes arrive { from { transform: translateX(-50%) translateY(170px); } to { transform: translateX(-50%) translateY(0); } }
+@keyframes impatient { 0%, 100% { transform: translateX(-50%) rotate(0); } 25% { transform: translateX(-51%) rotate(-2.5deg); } 75% { transform: translateX(-49%) rotate(2.5deg); } }
+@keyframes part { 20% { transform: translateX(-50%) translateY(-18px); } to { transform: translateX(-50%) translateY(190px); } }
+@keyframes servi { 40% { transform: translateX(-50%) scale(1.08, 0.94); } }
+
+/* Bulle de commande */
+.bulle { position: absolute; left: 50%; top: 0; width: 172px; padding: 8px 8px 12px; transform: translateX(-50%); border: 4px solid var(--encre); border-radius: 24px; background: var(--papier); box-shadow: 0 5px 0 var(--encre); display: flex; flex-direction: column; align-items: center; gap: 4px; transform-origin: 50% 120%; animation: bulle-pop 0.45s 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+.bulle::after { content: ''; position: absolute; left: 50%; bottom: -19px; width: 26px; height: 26px; margin-left: -13px; background: var(--papier); border-right: 4px solid var(--encre); border-bottom: 4px solid var(--encre); transform: rotate(45deg) scaleY(0.8); }
+.siege.part .bulle { animation: bulle-fin 0.25s ease-in forwards; }
+@keyframes bulle-pop { from { transform: translateX(-50%) scale(0); } }
+@keyframes bulle-fin { to { transform: translateX(-50%) scale(0); opacity: 0; } }
+.bulle-nom { font: 400 18px/1 var(--titre); color: var(--encre-douce); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.bulle-contenu { display: flex; align-items: center; justify-content: center; gap: 2px; flex-wrap: wrap; }
+.bulle-plat { position: relative; width: 112px; height: 104px; }
+.bulle-acc { position: relative; width: 64px; height: 64px; }
+.bulle-acc .objet { width: 100%; height: 100%; object-fit: contain; }
+.bulle-contenu:has(.bulle-acc + .bulle-acc) .bulle-plat { width: 90px; height: 84px; }
+.bulle-contenu:has(.bulle-acc + .bulle-acc) .bulle-acc { width: 50px; height: 50px; }
+.coche { position: absolute; right: -4px; bottom: -2px; width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--encre); background: var(--menthe); transform: scale(0); transition: transform 0.3s cubic-bezier(0.2, 1.8, 0.4, 1); }
+.coche::after { content: ''; position: absolute; left: 9px; top: 4px; width: 8px; height: 15px; border-right: 4px solid #fff; border-bottom: 4px solid #fff; transform: rotate(45deg); }
+.servi > .coche { transform: scale(1); }
+.servi > .plat, .servi > .objet { opacity: 0.35; filter: grayscale(0.6); }
+.jauge { width: 140px; height: 16px; border: 3px solid var(--encre); border-radius: 99px; background: #e8dccb; overflow: hidden; }
+.jauge i { display: block; height: 100%; width: calc(var(--r, 1) * 100%); background: hsl(var(--teinte, 120) 70% 48%); border-radius: 99px; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.15); }
+.jeu.en-feu .jauge i { background: linear-gradient(90deg, #ffd25a, #ff7b2e); }
+
+/* Comptoir & assiettes */
+.comptoir { position: absolute; left: -10px; top: 548px; width: 740px; height: 178px; object-fit: fill; pointer-events: none; filter: drop-shadow(0 8px 0 rgba(21, 31, 51, 0.4)); }
+.assiettes { position: absolute; left: 0; right: 0; top: 520px; height: 150px; display: flex; justify-content: center; align-items: flex-end; gap: 14px; z-index: 2; }
+.assiette { position: relative; width: 156px; height: 150px; cursor: pointer; transition: transform 0.12s; }
+.assiette-fond { position: absolute; left: 0; bottom: 0; width: 156px; height: 92px; object-fit: contain; filter: drop-shadow(0 4px 0 rgba(59, 36, 24, 0.35)); }
+.assiette-plat { position: absolute; left: 14px; right: 14px; bottom: 26px; height: 118px; }
+.assiette.selection { transform: translateY(-14px); }
+.assiette.selection::before { content: ''; position: absolute; left: 6px; right: 6px; bottom: -6px; height: 70px; border-radius: 50%; border: 6px solid var(--moutarde); box-shadow: 0 0 22px rgba(245, 184, 46, 0.9); animation: halo 0.9s ease-in-out infinite; }
+.assiette.rebond .assiette-plat { animation: rebond 0.3s cubic-bezier(0.2, 1.8, 0.4, 1); }
+@keyframes halo { 50% { opacity: 0.55; } }
+@keyframes rebond { from { transform: scale(0.85, 1.12); } }
+
+/* Composition des plats */
+.plat { position: relative; width: 100%; height: 100%; }
+.plat .couche { position: absolute; left: 50%; width: 82%; height: auto; max-height: 46%; object-fit: contain; transform: translateX(-50%); bottom: calc(6% + var(--i, 0) * 11%); filter: drop-shadow(0 2px 0 rgba(59, 36, 24, 0.25)); }
+.plat .couche-base { bottom: 4%; }
+.plat .couche-chapeau { max-height: 52%; }
+.plat .plat-base { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.plat .plat-garniture { position: absolute; width: 44%; height: 44%; object-fit: contain; transform: translate(-50%, -50%); filter: drop-shadow(0 2px 0 rgba(59, 36, 24, 0.3)); }
+.plat-gare .plat-garniture { width: 40%; height: 40%; }
+
+/* Cuisine */
+.cuisine { position: absolute; left: 0; top: 712px; width: 720px; height: 548px; background: url('/img/plan_travail.webp') center / cover, #c98446; box-shadow: inset 0 14px 18px -8px rgba(21, 31, 51, 0.6); }
+.postes { display: flex; gap: 10px; height: 280px; padding: 18px 16px 0; }
+.poste { position: relative; flex: calc(var(--places) + 1.2) 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.poste-image { width: 100%; height: 210px; object-fit: contain; filter: drop-shadow(0 6px 0 rgba(59, 36, 24, 0.35)); }
+.emplacements { position: absolute; left: 0; right: 0; top: 44px; display: flex; justify-content: center; gap: 4px; }
+.etiquette { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); padding: 3px 14px 4px; border-radius: 99px; background: rgba(59, 36, 24, 0.82); color: var(--creme); font: 800 17px var(--texte); white-space: nowrap; pointer-events: none; }
+.emp { position: relative; width: 96px; height: 96px; border-radius: 50%; cursor: pointer; }
+.emp-anneau { position: absolute; inset: 0; border-radius: 50%; background: rgba(21, 31, 51, 0.25); border: 3px dashed rgba(255, 244, 224, 0.45); }
+.emp[data-etat='cuisson'] .emp-anneau, .emp[data-etat='pret'] .emp-anneau, .emp[data-etat='brule'] .emp-anneau { border: 0; background: conic-gradient(var(--couleur-anneau, #ffd25a) calc(var(--p) * 360deg), rgba(21, 31, 51, 0.45) 0); -webkit-mask: radial-gradient(circle, transparent 54%, #000 56%); mask: radial-gradient(circle, transparent 54%, #000 56%); }
+.emp[data-etat='pret'] .emp-anneau { --couleur-anneau: color-mix(in srgb, #3dbe8b calc((1 - var(--b)) * 100%), #e8452c); background: conic-gradient(var(--couleur-anneau) calc((1 - var(--b)) * 360deg), rgba(21, 31, 51, 0.45) 0); }
+.emp[data-etat='brule'] .emp-anneau { background: #3a2a22; }
+.emp-objet { position: absolute; inset: 8px; display: grid; place-items: center; }
+.emp-objet .objet { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 0 rgba(59, 36, 24, 0.4)); animation: pose 0.3s cubic-bezier(0.2, 1.8, 0.4, 1); }
+.emp[data-etat='cuisson'] .objet { animation: pose 0.3s cubic-bezier(0.2, 1.8, 0.4, 1), gresille 0.25s 0.3s linear infinite; }
+.emp[data-etat='pret'] .objet { animation: pret 0.9s ease-in-out infinite; }
+.emp.danger .objet { animation: danger 0.3s ease-in-out infinite; }
+.emp.danger::after { content: '!'; position: absolute; right: -6px; top: -8px; width: 36px; height: 36px; border-radius: 50%; border: 3px solid var(--encre); background: var(--tomate); color: #fff; font: 400 26px/30px var(--titre); text-align: center; }
+.emp-fumee { position: absolute; left: 50%; top: 0; width: 40px; height: 40px; margin-left: -20px; border-radius: 50%; background: rgba(255, 255, 255, 0.5); filter: blur(6px); opacity: 0; pointer-events: none; }
+.emp[data-etat='cuisson'] .emp-fumee { animation: vapeur 1.4s ease-out infinite; }
+.emp[data-etat='brule'] .emp-fumee { background: rgba(40, 30, 30, 0.75); animation: vapeur 0.9s ease-out infinite; }
+@keyframes pose { from { transform: scale(0.4); } }
+@keyframes gresille { 50% { transform: translateY(-1.5px) rotate(0.6deg); } }
+@keyframes pret { 50% { transform: scale(1.08); filter: drop-shadow(0 0 10px rgba(255, 230, 120, 0.95)); } }
+@keyframes danger { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+@keyframes vapeur { from { opacity: 0.8; transform: translateY(10px) scale(0.6); } to { opacity: 0; transform: translateY(-50px) scale(1.4); } }
+
+/* Sources d'ingrédients */
+.sources { display: grid; grid-template-columns: repeat(calc((var(--n) + 1) / 2), 1fr); grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 6px 8px; padding: 6px 18px 0; height: 262px; align-content: start; }
+.source { position: relative; height: 124px; cursor: pointer; transition: transform 0.08s; }
+.source:active { transform: translateY(5px) scale(0.97); }
+.source-cagette { position: absolute; left: 50%; bottom: 14px; width: 128px; height: 82px; object-fit: contain; transform: translateX(-50%); filter: drop-shadow(0 5px 0 rgba(59, 36, 24, 0.4)); }
+.source-objet { position: absolute; left: 50%; top: 2px; width: 92px; height: 82px; object-fit: contain; transform: translateX(-50%); filter: drop-shadow(0 3px 0 rgba(59, 36, 24, 0.35)); }
+.source .etiquette { bottom: 0; font-size: 16px; }
+
+/* Barre du bas */
+.barre { position: absolute; left: 0; right: 0; top: 1262px; height: 138px; display: grid; grid-template-columns: 130px 1fr 130px; align-items: center; gap: 14px; padding: 0 18px 12px; background: linear-gradient(180deg, #7a4c2b, #5a361e); border-top: 6px solid var(--encre); }
+.poubelle { width: 118px; height: 118px; cursor: pointer; display: grid; place-items: center; transition: transform 0.08s; }
+.poubelle img { width: 104px; height: 104px; object-fit: contain; filter: drop-shadow(0 4px 0 var(--encre)); }
+.poubelle:active { transform: scale(0.92); }
+.jeu:has(.assiette.selection) .poubelle { animation: appel 0.7s ease-in-out infinite; }
+@keyframes appel { 50% { transform: scale(1.1) rotate(-5deg); } }
+.coupdefeu { position: relative; height: 104px; border-radius: 30px; border: 5px solid var(--encre); background: #3a2416; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 6px 0 var(--encre); cursor: pointer; }
+.coupdefeu-jauge { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--p, 0) * 100%); background: linear-gradient(180deg, #ffd25a, #ff7b2e 60%, #e8452c); transition: width 0.25s; }
+.coupdefeu img { position: relative; width: 70px; height: 70px; object-fit: contain; filter: drop-shadow(0 3px 0 var(--encre)); }
+.coupdefeu-texte { position: relative; font: 400 34px/1 var(--titre); color: #fff; text-shadow: 0 3px 0 var(--encre); -webkit-text-stroke: 2px var(--encre); paint-order: stroke fill; letter-spacing: 1px; }
+.coupdefeu.prete { animation: prete 0.8s ease-in-out infinite; }
+.coupdefeu.prete img { animation: flamme-danse 0.4s ease-in-out infinite alternate; }
+@keyframes prete { 50% { transform: scale(1.04); box-shadow: 0 6px 0 var(--encre), 0 0 40px rgba(255, 150, 40, 0.9); } }
+@keyframes flamme-danse { to { transform: scale(1.15) rotate(6deg); } }
+.bord-flammes { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.3s; box-shadow: inset 0 0 60px 20px rgba(255, 110, 30, 0.85), inset 0 -120px 120px -40px rgba(255, 170, 40, 0.8); z-index: 7; }
+.jeu.en-feu .bord-flammes { opacity: 1; animation: crepite 0.35s ease-in-out infinite alternate; }
+@keyframes crepite { to { box-shadow: inset 0 0 80px 30px rgba(255, 90, 20, 0.9), inset 0 -150px 140px -40px rgba(255, 190, 60, 0.85); } }
+
+/* Effets */
+.fx { position: absolute; inset: 0; pointer-events: none; z-index: 8; }
+.fx-texte { position: absolute; transform: translate(-50%, -50%); font: 400 46px/1 var(--titre); color: var(--moutarde); -webkit-text-stroke: 6px var(--encre); paint-order: stroke fill; white-space: nowrap; animation: monte 1.3s cubic-bezier(0.2, 1.2, 0.4, 1) forwards; }
+.fx-texte.pourboire { font-size: 28px; color: var(--menthe); animation-delay: 0.12s; opacity: 0; }
+.fx-texte.rate { color: #ff7b6b; font-size: 38px; }
+@keyframes monte { 0% { opacity: 0; transform: translate(-50%, -20%) scale(0.5); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } 30% { transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -160%); } }
+.fx-piece { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; animation: vole 0.95s cubic-bezier(0.5, 0, 0.75, 0) both; }
+@keyframes vole { 0% { transform: translate(0, 0) scale(0.4); } 25% { transform: translate(var(--ecart), -60px) scale(1.1); } 100% { transform: translate(var(--dx), var(--dy)) scale(0.6); opacity: 0.9; } }
+.fx-etincelle { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; border: 2px solid var(--encre); animation: etincelle 0.65s ease-out forwards; }
+@keyframes etincelle { to { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; } }
+.fx-fumee { position: absolute; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: rgba(60, 50, 50, 0.7); filter: blur(5px); animation: fumee 1.3s ease-out both; }
+@keyframes fumee { from { transform: scale(0.4); opacity: 0.9; } to { transform: translate(var(--dx), -110px) scale(1.8); opacity: 0; } }
+.fx-banniere { position: absolute; left: 0; right: 0; top: 600px; display: flex; justify-content: center; animation: banniere 1.6s cubic-bezier(0.2, 1.4, 0.4, 1) forwards; }
+.fx-banniere span { padding: 14px 44px 18px; border: 6px solid var(--encre); border-radius: 26px; background: var(--moutarde); font: 400 54px/1 var(--titre); color: #fff; -webkit-text-stroke: 4px var(--encre); paint-order: stroke fill; box-shadow: 0 8px 0 var(--encre); transform: rotate(-3deg); }
+.fx-banniere.combo span { background: var(--menthe); font-size: 44px; }
+.fx-banniere.feu span { background: linear-gradient(180deg, #ffd25a, #e8452c); font-size: 70px; }
+.fx-banniere.echec span { background: var(--nuit); }
+.fx-banniere.fin span { background: var(--tomate); }
+@keyframes banniere { 0% { transform: scale(0); opacity: 0; } 15% { transform: scale(1.1); opacity: 1; } 25% { transform: scale(1); } 80% { opacity: 1; } 100% { transform: translateY(-60px); opacity: 0; } }
+.secoue { animation: secoue 0.3s ease-in-out; }
+@keyframes secoue { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.jeu.tremble { animation: tremble 0.35s ease-in-out; }
+@keyframes tremble { 20% { transform: translate(-6px, 3px); } 40% { transform: translate(5px, -4px); } 60% { transform: translate(-4px, 2px); } 80% { transform: translate(3px, -2px); } }
+
+/* Tutoriel */
+.tuto { position: absolute; left: 12px; right: 12px; bottom: 16px; z-index: 9; display: flex; align-items: flex-end; gap: 6px; pointer-events: none; transition: opacity 0.3s; }
+.tuto.cache, .tuto-doigt.cache { opacity: 0; }
+.tuto.pop .tuto-bulle { animation: bulle-tuto 0.4s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.tuto-chef { width: 150px; height: 150px; object-fit: contain; flex: none; filter: drop-shadow(0 4px 0 var(--encre)); }
+.tuto-bulle { flex: 1; margin: 0 0 30px; padding: 18px 22px; border: 5px solid var(--encre); border-radius: 26px 26px 26px 6px; min-height: 120px; display: flex; align-items: center; background: var(--papier); box-shadow: 0 6px 0 var(--encre); font: 800 25px/1.3 var(--texte); }
+@keyframes bulle-tuto { from { transform: scale(0.6); opacity: 0; } }
+.tuto-doigt { position: absolute; left: 0; top: 0; z-index: 9; width: 0; height: 0; pointer-events: none; transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1), opacity 0.3s; }
+.tuto-doigt::before { content: ''; position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; border-radius: 50%; border: 7px solid #fff; box-shadow: 0 0 0 5px var(--encre), 0 0 30px rgba(255, 255, 255, 0.8); animation: cible 1s ease-in-out infinite; }
+@keyframes cible { 50% { transform: scale(0.82); } }

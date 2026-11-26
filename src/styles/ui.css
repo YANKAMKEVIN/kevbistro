@@ -1,0 +1,186 @@
+/* ——— Boutons « bonbon » à contour encré ——— */
+.btn {
+  --fond: var(--creme);
+  --ombre: #d8c3a0;
+  --texte-btn: var(--encre);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 84px;
+  padding: 0 38px;
+  border: 5px solid var(--encre);
+  border-radius: 30px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.35), transparent 46%), var(--fond);
+  color: var(--texte-btn);
+  font: 400 36px/1 var(--titre);
+  letter-spacing: 0.5px;
+  box-shadow: inset 0 -7px 0 var(--ombre), 0 8px 0 var(--encre);
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s;
+}
+.btn::after {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: 18px;
+  width: 26px;
+  height: 12px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.75);
+  transform: rotate(-12deg);
+}
+.btn:active { transform: translateY(6px); box-shadow: inset 0 -4px 0 var(--ombre), 0 2px 0 var(--encre); }
+.btn:focus-visible { outline: 5px solid var(--moutarde); outline-offset: 5px; }
+.btn img { width: 40px; height: 40px; object-fit: contain; }
+.btn-rouge { --fond: var(--tomate); --ombre: var(--tomate-fonce); --texte-btn: #fff; text-shadow: 0 3px 0 var(--encre); }
+.btn-vert { --fond: var(--menthe); --ombre: var(--menthe-fonce); --texte-btn: #fff; text-shadow: 0 3px 0 var(--encre); }
+.btn-moutarde { --fond: var(--moutarde); --ombre: var(--moutarde-fonce); --texte-btn: var(--encre); }
+.btn-creme { --fond: var(--creme); --ombre: #dcc6a2; }
+.btn.gros { min-height: 108px; font-size: 48px; padding: 0 56px; border-radius: 38px; }
+.btn.petit { min-height: 64px; font-size: 26px; padding: 0 24px; border-radius: 22px; box-shadow: inset 0 -5px 0 var(--ombre), 0 6px 0 var(--encre); }
+.btn.petit::after { top: 7px; left: 12px; width: 18px; height: 8px; }
+.btn.danger { --fond: #ffd9d0; --ombre: #e9a596; }
+.btn.trop-cher { filter: grayscale(0.8) brightness(0.95); }
+.btn.pulse { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+
+.btn-rond {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  border: 5px solid var(--encre);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), transparent 50%), var(--creme);
+  box-shadow: inset 0 -6px 0 #dcc6a2, 0 6px 0 var(--encre);
+  cursor: pointer;
+}
+.btn-rond:active { transform: translateY(5px); box-shadow: inset 0 -3px 0 #dcc6a2, 0 1px 0 var(--encre); }
+.btn-rond.retour::before {
+  content: '';
+  position: absolute;
+  left: 26px;
+  top: 22px;
+  width: 22px;
+  height: 22px;
+  border-left: 8px solid var(--encre);
+  border-bottom: 8px solid var(--encre);
+  border-radius: 4px;
+  transform: rotate(45deg);
+}
+.btn-rond.pause { display: flex; align-items: center; justify-content: center; gap: 9px; }
+.btn-rond.pause i { width: 11px; height: 30px; border-radius: 4px; background: var(--encre); }
+
+/* ——— Pastilles (compteurs) ——— */
+.pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 64px;
+  padding: 0 22px 0 8px;
+  border: 4px solid var(--encre);
+  border-radius: 99px;
+  background: var(--papier);
+  box-shadow: 0 5px 0 var(--encre);
+}
+.pastille img { width: 52px; height: 52px; object-fit: contain; filter: drop-shadow(0 2px 0 rgba(59, 36, 24, 0.35)); }
+.hud-valeur { font: 400 34px/1 var(--titre); color: var(--encre); min-width: 1.4em; font-variant-numeric: tabular-nums; }
+
+/* ——— Carte de menu (panneaux) ——— */
+.carte-menu {
+  position: relative;
+  width: 620px;
+  padding: 44px 40px 40px;
+  border: 6px solid var(--encre);
+  border-radius: 40px;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(255, 255, 255, 0.8), transparent 50%),
+    var(--papier);
+  box-shadow: 0 14px 0 var(--encre), 0 40px 80px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+}
+.carte-menu::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border: 3px dashed rgba(201, 132, 70, 0.55);
+  border-radius: 30px;
+  pointer-events: none;
+}
+.carte-menu-titre {
+  margin-top: -84px;
+  padding: 14px 40px 18px;
+  border: 5px solid var(--encre);
+  border-radius: 24px;
+  background: var(--tomate);
+  color: #fff;
+  font: 400 46px/1 var(--titre);
+  text-shadow: 0 4px 0 var(--encre);
+  box-shadow: 0 7px 0 var(--encre);
+  transform: rotate(-2deg);
+  white-space: nowrap;
+}
+.carte-menu-sous { font-weight: 800; font-size: 24px; color: var(--encre-douce); }
+
+/* ——— Fenêtres modales ——— */
+.voile {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: rgba(21, 31, 51, 0);
+  backdrop-filter: blur(0);
+  transition: background 0.22s ease;
+}
+.voile.ouverte { background: rgba(21, 31, 51, 0.62); }
+.modale {
+  transform: translateY(60px) scale(0.9);
+  opacity: 0;
+  transition: transform 0.3s cubic-bezier(0.2, 1.4, 0.4, 1), opacity 0.2s;
+}
+.voile.ouverte .modale { transform: none; opacity: 1; }
+.menu-pause {
+  width: 520px;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  border: 6px solid var(--encre);
+  border-radius: 40px;
+  background: var(--papier);
+  box-shadow: 0 14px 0 var(--encre);
+}
+.menu-pause h2 { margin: 0 0 6px; text-align: center; font: 400 64px/1 var(--titre); color: var(--nuit); }
+
+/* ——— Interrupteurs ——— */
+.reglage { display: flex; align-items: center; justify-content: space-between; width: 100%; font: 800 30px var(--texte); }
+.interrupteur {
+  position: relative;
+  width: 112px;
+  height: 60px;
+  border-radius: 99px;
+  border: 5px solid var(--encre);
+  background: #d9cbb3;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.interrupteur i {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 4px solid var(--encre);
+  background: #fff;
+  transition: transform 0.2s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.interrupteur.on { background: var(--menthe); }
+.interrupteur.on i { transform: translateX(52px); }
+
+.credits { margin: 0; font-size: 18px; font-weight: 700; opacity: 0.7; text-align: center; }

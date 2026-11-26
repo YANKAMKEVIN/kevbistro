@@ -1,0 +1,63 @@
+import { url } from '../assets';
+import { h } from '../dom';
+
+/** Effets visuels éphémères (textes flottants, pièces, étincelles). Tout en transform/opacity. */
+export class Effets {
+  constructor(private readonly couche: HTMLElement) {}
+
+  private poser(el: HTMLElement, x: number, y: number, duree: number): void {
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    this.couche.append(el);
+    window.setTimeout(() => el.remove(), duree);
+  }
+
+  texte(x: number, y: number, texte: string, classe = ''): void {
+    this.poser(h('div', { class: `fx-texte ${classe}`, text: texte }), x, y, 1300);
+  }
+
+  /** Pièces qui s'envolent vers le compteur. */
+  pieces(de: { x: number; y: number }, vers: { x: number; y: number }, n: number): void {
+    for (let i = 0; i < n; i++) {
+      const el = h('img', { class: 'fx-piece', src: url('piece'), alt: '' });
+      el.style.setProperty('--dx', `${vers.x - de.x}px`);
+      el.style.setProperty('--dy', `${vers.y - de.y}px`);
+      el.style.setProperty('--ecart', `${(Math.random() - 0.5) * 120}px`);
+      el.style.animationDelay = `${i * 55}ms`;
+      this.poser(el, de.x, de.y, 1100 + i * 55);
+    }
+  }
+
+  etincelles(x: number, y: number, couleur = '#F5B82E', n = 10): void {
+    for (let i = 0; i < n; i++) {
+      const el = h('i', { class: 'fx-etincelle' });
+      const a = (Math.PI * 2 * i) / n + Math.random() * 0.4;
+      const d = 50 + Math.random() * 50;
+      el.style.setProperty('--dx', `${Math.cos(a) * d}px`);
+      el.style.setProperty('--dy', `${Math.sin(a) * d}px`);
+      el.style.background = couleur;
+      this.poser(el, x, y, 700);
+    }
+  }
+
+  fumee(x: number, y: number): void {
+    for (let i = 0; i < 4; i++) {
+      const el = h('i', { class: 'fx-fumee' });
+      el.style.animationDelay = `${i * 120}ms`;
+      el.style.setProperty('--dx', `${(Math.random() - 0.5) * 40}px`);
+      this.poser(el, x, y, 1500);
+    }
+  }
+
+  banniere(texte: string, classe = ''): void {
+    const el = h('div', { class: `fx-banniere ${classe}` }, h('span', { text: texte }));
+    this.couche.append(el);
+    window.setTimeout(() => el.remove(), 1600);
+  }
+
+  secouer(el: HTMLElement, classe = 'secoue'): void {
+    el.classList.remove(classe);
+    void el.offsetWidth;
+    el.classList.add(classe);
+  }
+}
