@@ -1,0 +1,14 @@
+PLANCHE D'OBJETS pour l'interface du jeu (ingrédients de la cantine flottante), format PAYSAGE (3:2). Exactement 12 objets disposés en une GRILLE RÉGULIÈRE de 4 colonnes × 3 lignes, dans l'ordre de lecture (gauche à droite, puis ligne suivante). Chaque objet est isolé, centré dans sa case, de taille comparable, bien séparé des autres par de l'espace vide : aucun objet ne touche un autre objet ni les bords de l'image. 
+1) bol en céramique bleu nuit à motifs de vagues crème, VIDE, vu de 3/4 en plongée
+2) le même bol rempli de bouillon doré fumant, vu de 3/4 en plongée
+3) nid de nouilles de blé CRUES jaune pâle
+4) portion de nouilles CUITES brillantes et ondulées
+5) œuf mollet coupé en deux, jaune coulant orange
+6) deux crevettes CRUES grises translucides
+7) deux crevettes en tempura dorées croustillantes
+8) deux crevettes tempura CARBONISÉES noires avec petite fumée grise
+9) petit tas de ciboule verte émincée
+10) brochette de poulet CRUE rose sur pique en bambou
+11) brochette de poulet GRILLÉE laquée caramel avec graines de sésame
+12) grand verre de thé glacé ambré au citron avec glaçons et feuille de menthe
+Fond avec une VRAIE TRANSPARENCE (canal alpha), aucun décor, aucun sol, aucune ombre portée.

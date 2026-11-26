@@ -1,0 +1,14 @@
+PLANCHE D'OBJETS pour l'interface du jeu (ingrédients du bistrot), format PAYSAGE (3:2). Exactement 12 objets disposés en une GRILLE RÉGULIÈRE de 4 colonnes × 3 lignes, dans l'ordre de lecture (gauche à droite, puis ligne suivante). Chaque objet est isolé, centré dans sa case, de taille comparable, bien séparé des autres par de l'espace vide : aucun objet ne touche un autre objet ni les bords de l'image. Les objets 1 à 8 doivent avoir la MÊME LARGEUR et la même perspective de côté pour pouvoir être EMPILÉS en burger.
+1) pain à burger du BAS (base plate dorée), vue de côté légèrement plongée
+2) chapeau de pain à burger bombé doré avec graines de sésame, vue de côté légèrement plongée
+3) steak haché CRU rose et rouge, vue de côté légèrement plongée
+4) steak haché GRILLÉ juteux brun avec marques de grill, vue de côté légèrement plongée
+5) steak haché CARBONISÉ noir avec petite fumée grise, vue de côté légèrement plongée
+6) tranche de cheddar orange fondante qui coule sur les bords, vue de côté légèrement plongée
+7) feuille de salade verte frisée, vue de côté légèrement plongée
+8) deux rondelles de tomate rouge juteuses, vue de côté légèrement plongée
+9) petit tas de bâtonnets de pommes de terre CRUS pâles
+10) cornet en papier rouge et crème rempli de frites dorées croustillantes
+11) grand verre de limonade rose pétillante avec glaçons, rondelle de citron et paille rayée
+12) tas de frites CARBONISÉES noires avec petite fumée grise
+Fond avec une VRAIE TRANSPARENCE (canal alpha), aucun décor, aucun sol, aucune ombre portée.

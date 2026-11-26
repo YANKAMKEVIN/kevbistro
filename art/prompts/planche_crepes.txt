@@ -1,0 +1,14 @@
+PLANCHE D'OBJETS pour l'interface du jeu (ingrédients de la crêperie de la gare), format PAYSAGE (3:2). Exactement 12 objets disposés en une GRILLE RÉGULIÈRE de 4 colonnes × 3 lignes, dans l'ordre de lecture (gauche à droite, puis ligne suivante). Chaque objet est isolé, centré dans sa case, de taille comparable, bien séparé des autres par de l'espace vide : aucun objet ne touche un autre objet ni les bords de l'image. 
+1) petite louche en inox remplie de pâte à crêpe crème
+2) crêpe dorée CUITE pliée en triangle, vue de 3/4 en plongée
+3) crêpe CARBONISÉE noire pliée en triangle avec petite fumée grise
+4) filet de sauce au chocolat noir brillant qui coule en spirale
+5) trois fraises fraîches dont une coupée en deux
+6) belle rosace de crème chantilly blanche
+7) rondelles de banane
+8) boule de glace à la vanille avec gousse
+9) tasse de café vide en porcelaine crème sur soucoupe
+10) tasse de café crème fumante avec dessin de cœur dans la mousse
+11) grande tasse de chocolat chaud avec guimauves roses et blanches
+12) filet de caramel doré brillant qui coule en spirale
+Fond avec une VRAIE TRANSPARENCE (canal alpha), aucun décor, aucun sol, aucune ombre portée.

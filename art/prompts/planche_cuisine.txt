@@ -1,0 +1,14 @@
+PLANCHE D'OBJETS pour l'interface du jeu (équipements de cuisine, tous vus de 3/4 en légère plongée, à la même échelle), format PAYSAGE (3:2). Exactement 12 objets disposés en une GRILLE RÉGULIÈRE de 4 colonnes × 3 lignes, dans l'ordre de lecture (gauche à droite, puis ligne suivante). Chaque objet est isolé, centré dans sa case, de taille comparable, bien séparé des autres par de l'espace vide : aucun objet ne touche un autre objet ni les bords de l'image. 
+1) plaque de grill rectangulaire en fonte noire avec stries, posée sur un socle inox, flammes bleues dessous, VIDE
+2) friteuse en inox avec un panier grillagé, huile dorée qui frémit, VIDE
+3) distributeur de boissons rétro rouge tomate et chrome à deux robinets
+4) grande marmite en cuivre avec bouillon qui fume, sur un petit réchaud
+5) crêpière ronde en fonte noire sur socle, VIDE
+6) machine à expresso rétro crème et chrome avec manomètre sans chiffres
+7) assiette ronde blanche à liseré bleu nuit, VIDE, vue de 3/4 en plongée
+8) poubelle de cuisine en inox à pédale avec couvercle
+9) cagette en bois caramel VIDE
+10) barbecue de table rectangulaire en terre cuite avec braises rougeoyantes et grille, VIDE
+11) petite sonnette de comptoir dorée
+12) plateau de service rond en bois, VIDE
+Fond avec une VRAIE TRANSPARENCE (canal alpha), aucun décor, aucun sol, aucune ombre portée.

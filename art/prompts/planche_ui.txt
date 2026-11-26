@@ -1,0 +1,14 @@
+PLANCHE D'OBJETS pour l'interface du jeu (icônes d'interface brillantes et bombées, style badge de jeu mobile), format PAYSAGE (3:2). Exactement 12 objets disposés en une GRILLE RÉGULIÈRE de 4 colonnes × 3 lignes, dans l'ordre de lecture (gauche à droite, puis ligne suivante). Chaque objet est isolé, centré dans sa case, de taille comparable, bien séparé des autres par de l'espace vide : aucun objet ne touche un autre objet ni les bords de l'image. 
+1) pièce d'or brillante frappée d'une toque de chef
+2) petite pile de pièces d'or
+3) étoile dorée brillante et bombée
+4) étoile éteinte grise et plate
+5) cœur rouge tomate brillant
+6) flamme orange et jaune stylisée et dynamique
+7) chronomètre rond rouge tomate
+8) toque de chef blanche
+9) cadenas doré fermé
+10) cœur brisé gris
+11) éclair jaune moutarde
+12) sac de pièces d'or ficelé
+Fond avec une VRAIE TRANSPARENCE (canal alpha), aucun décor, aucun sol, aucune ombre portée.

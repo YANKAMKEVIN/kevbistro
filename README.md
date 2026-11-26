@@ -26,7 +26,7 @@ Paramètres d'URL utiles : `?niveau=gare-3` (lancer un service), `?vitesse=4` (a
 
 Dessin animé 2D premium : contours encrés brun chocolat, cel-shading doux, formes rondes. Palette « bistrot chaleureux » : crème `#FFF4E0`, tomate `#E8452C`, moutarde `#F5B82E`, menthe `#3DBE8B`, nuit `#23324F`, bois `#C98446`. Titres en Lilita One, interface en Nunito (polices embarquées, aucun appel réseau).
 
-Les illustrations sont générées avec Codex à partir des prompts de `art/prompts/` (style verrouillé dans `art/prompts/_ADN.txt`), puis traitées par `outils/assets.py` (détourage, découpe des planches, WebP). Musique et bruitages sont synthétisés en direct avec la Web Audio API.
+Les illustrations sont générées avec Codex (`art/generer.sh`) à partir des prompts de `art/prompts/` (écrits par `art/ecrire_prompts.py`, style verrouillé dans `art/prompts/_ADN.txt`), puis traitées par `python3 outils/assets.py <dossier des PNG>` (détourage, découpe des planches, WebP). Musique et bruitages sont synthétisés en direct avec la Web Audio API.
 
 ## Architecture
 
