@@ -138,7 +138,7 @@
 @keyframes etincelle { to { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; } }
 .fx-fumee { position: absolute; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: rgba(60, 50, 50, 0.7); filter: blur(5px); animation: fumee 1.3s ease-out both; }
 @keyframes fumee { from { transform: scale(0.4); opacity: 0.9; } to { transform: translate(var(--dx), -110px) scale(1.8); opacity: 0; } }
-.fx-banniere { position: absolute; left: 50%; top: 600px; white-space: nowrap; animation: banniere 1.6s cubic-bezier(0.2, 1.4, 0.4, 1) forwards; }
+.fx-banniere { position: absolute; left: 50%; top: 600px; white-space: nowrap; animation: banniere 1.2s cubic-bezier(0.2, 1.4, 0.4, 1) forwards; }
 .fx-banniere span { display: inline-block; padding: 14px 44px 18px; border: 6px solid var(--encre); border-radius: 26px; background: var(--moutarde); font: 400 54px/1 var(--titre); color: #fff; -webkit-text-stroke: 4px var(--encre); paint-order: stroke fill; box-shadow: 0 8px 0 var(--encre); transform: rotate(-3deg); }
 .fx-banniere.combo span { background: var(--menthe); font-size: 44px; }
 .fx-banniere.feu span { background: linear-gradient(180deg, #ffd25a, #e8452c); font-size: 70px; }

@@ -49,10 +49,18 @@ export class Effets {
     }
   }
 
+  private prochaineBanniere = 0;
+
+  /** Bannière centrale ; les bannières rapprochées sont mises en file pour ne jamais se chevaucher. */
   banniere(texte: string, classe = ''): void {
-    const el = h('div', { class: `fx-banniere ${classe}` }, h('span', { text: texte }));
-    this.couche.append(el);
-    window.setTimeout(() => el.remove(), 1600);
+    const maintenant = performance.now();
+    const delai = Math.max(0, this.prochaineBanniere - maintenant);
+    this.prochaineBanniere = maintenant + delai + 1050;
+    window.setTimeout(() => {
+      const el = h('div', { class: `fx-banniere ${classe}` }, h('span', { text: texte }));
+      this.couche.append(el);
+      window.setTimeout(() => el.remove(), 1250);
+    }, delai);
   }
 
   secouer(el: HTMLElement, classe = 'secoue'): void {
