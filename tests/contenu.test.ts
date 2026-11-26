@@ -93,3 +93,11 @@ describe('scénarios', () => {
     for (const n of NIVEAUX) for (const sc of n.scenario ?? []) expect(n.plats.some((p) => p.id === sc.plat), n.id).toBe(true);
   });
 });
+
+import { objetsUtiles } from '../src/core/sim/regles';
+describe('objets utiles à un niveau', () => {
+  it('le premier service n’affiche ni friteuse ni fontaine', () => {
+    const u = objetsUtiles(CUISINES.toit, ['burger', 'cheese'], []);
+    expect([...u].sort()).toEqual(['fromage', 'pain', 'steak', 'steak_cru']);
+  });
+});

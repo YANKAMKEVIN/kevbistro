@@ -34,11 +34,13 @@ export class VueJeu {
   private readonly coeurs: HTMLElement[] = [];
   private readonly flamme: HTMLElement;
   private readonly flammeTexte: HTMLElement;
+  private readonly combo: HTMLElement;
   private piecesAffichees = 0;
 
   constructor(private readonly p: Partie) {
     const l = lieu(p.venue);
     this.fx = h('div', { class: 'fx' });
+    this.combo = h('span', { class: 'combo-valeur', text: '×0' });
     this.hudPieces = h('span', { class: 'hud-valeur', text: '0' });
     this.restants = h('span', { class: 'hud-valeur' });
     this.boutonPause = h('button', { class: 'btn-rond pause', type: 'button', 'aria-label': 'Pause' }, h('i'), h('i'));
@@ -101,7 +103,7 @@ export class VueJeu {
     const barre = h('div', { class: 'barre' },
       h('div', { class: 'poubelle', 'data-poubelle': '', role: 'button', tabindex: '0', 'aria-label': 'Poubelle' }, h('img', { src: url('poubelle'), alt: '' })),
       this.flamme,
-      h('div', { class: 'astuce' }));
+      h('div', { class: 'combo' }, h('img', { src: url('sonnette'), alt: '' }), this.combo));
 
     this.el = h('div', { class: `jeu lieu-${p.venue}` },
       h('img', { class: 'jeu-fond', src: url(l.fond), alt: '' }),
@@ -181,6 +183,8 @@ export class VueJeu {
     c.style(this.flamme, '--p', (p.coupDeFeu > 0 ? p.coupDeFeu / 8 : p.flamme).toFixed(3));
     c.classe(this.flamme, 'prete', p.flamme >= 1 && p.coupDeFeu <= 0);
     c.classe(this.el, 'en-feu', p.coupDeFeu > 0);
+    c.texte(this.combo, `×${p.combo}`);
+    c.classe(this.combo.parentElement as HTMLElement, 'actif', p.combo >= 2);
     c.texte(this.flammeTexte, p.coupDeFeu > 0 ? `${Math.ceil(p.coupDeFeu)} s` : p.flamme >= 1 ? 'COUP DE FEU !' : 'COUP DE FEU');
   }
 

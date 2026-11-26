@@ -101,7 +101,7 @@ def decouper(im: Image.Image, noms: list[str], taille: int) -> None:
     f = 4
     petit = np.asarray(im.getchannel("A").resize((im.width // f, im.height // f)))
     m = petit > 40
-    for _ in range(2):  # dilatation pour souder les morceaux d'un même objet
+    for _ in range(0):  # dilatation pour souder les morceaux d'un même objet
         m = m | np.roll(m, 1, 0) | np.roll(m, -1, 0) | np.roll(m, 1, 1) | np.roll(m, -1, 1)
     cw, ch = im.width / cols, im.height / lignes
     boites: dict[int, list[int]] = {}

@@ -8,10 +8,12 @@ import { bouton, h } from '../dom';
 
 /** Positions des étapes sur la carte (scène 720 × 1400), du bas vers le haut. */
 const POSITIONS: readonly [number, number][] = [
-  [180, 1250], [400, 1205], [590, 1120], [430, 1040], [210, 975],
-  [150, 850], [360, 800], [580, 735], [470, 640], [240, 600],
-  [160, 470], [380, 420], [590, 360], [440, 270], [230, 215],
+  [150, 1298], [370, 1260], [585, 1205], [450, 1130], [230, 1092],
+  [150, 910], [370, 870], [585, 815], [450, 735], [230, 692],
+  [150, 495], [370, 455], [585, 400], [450, 320], [230, 278],
 ];
+/** Hauteur des bandeaux de lieu (Toit, Marché, Gare). */
+const BANDEAUX: readonly number[] = [1012, 608, 192];
 
 function chemin(): string {
   const pts = POSITIONS.map(([x, y]) => ({ x, y }));
@@ -54,15 +56,13 @@ export function ecranCarte(app: App, route: Route): Ecran {
   });
 
   const panneaux = LIEUX.map((l, i) => {
-    const premier = NIVEAUX.findIndex((n) => n.venue === l.id);
-    const [, y] = POSITIONS[premier + 2] ?? [0, 700];
+    const y = BANDEAUX[i] ?? 700;
     const ouvert = lieuDebloque(s, l.id);
     const el = h('div', { class: `panneau-lieu ${ouvert ? '' : 'ferme'}` },
       h('b', { text: l.nom }),
       h('small', { text: ouvert ? l.sousTitre : `${l.etoilesRequises} étoiles pour ouvrir` }));
-    el.style.top = `${y - 150}px`;
+    el.style.top = `${y}px`;
     el.style.setProperty('--couleur', l.couleur);
-    el.classList.add(i % 2 ? 'droite' : 'gauche');
     return el;
   });
 
