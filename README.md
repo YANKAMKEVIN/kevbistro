@@ -6,6 +6,8 @@ Grille, frits, monte et sers les habitués dans trois lieux : **Le Toit** (burge
 
 ## Jouer
 
+En ligne : https://yankamkevin.github.io/kevbistro/ (publié automatiquement par la CI quand tous les contrôles passent).
+
 ```bash
 npm install
 npm run dev        # http://localhost:5173
