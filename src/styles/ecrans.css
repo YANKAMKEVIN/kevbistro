@@ -132,3 +132,11 @@
 .etoiles-mini.e1 { width: 32px; }
 .etoiles-mini.e2 { width: 64px; }
 .etoiles-mini.e3 { width: 96px; }
+
+/* ——— Sauvegarde mise de côté (réglages) ——— */
+.recup { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; border: 4px solid var(--encre); border-radius: 24px; background: #fff3d6; box-shadow: 0 5px 0 var(--encre); }
+.recup h3 { margin: 0; font: 400 30px/1.05 var(--titre); color: var(--tomate); }
+.recup p { margin: 0; font: 700 21px/1.3 var(--texte); }
+.recup-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.recup-message:empty { display: none; }
+.btn.alerte::before { content: '!'; position: absolute; top: -14px; right: -14px; width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--encre); background: var(--tomate); color: #fff; font: 400 24px/28px var(--titre); text-align: center; }
