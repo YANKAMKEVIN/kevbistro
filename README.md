@@ -45,8 +45,8 @@ src/ui/              interface DOM
   screens/           titre, carte, partie, résultat, boutique, réglages
   audio.ts           sons et musique procédurale
 src/styles/          CSS (jetons de couleur, boutons, écrans, cuisine)
-tests/               tests Vitest (moteur, contenu, sauvegarde, progression, campagne complète par le bot)
-e2e/                 parcours Playwright : tutoriel, boutique, puis les 15 services joués au doigt
+tests/               tests Vitest (moteur, clients, recettes, économie, sauvegarde, progression, bot, interface jsdom)
+e2e/                 Playwright : tutoriel, les 15 services joués au doigt, tous les écrans et cas limites
 outils/              pipeline d'images, captures, calibrage des étoiles
 ```
 
@@ -56,9 +56,10 @@ Le moteur avance à pas fixe (1/60 s) et ne connaît que des **actions** (`sourc
 
 ```bash
 npm run typecheck  # TypeScript strict (noUncheckedIndexedAccess)
-npm run lint       # ESLint, fichiers limités à 450 lignes
-npm test           # Vitest : moteur, contenu, sauvegarde, progression, campagne complète
-npm run e2e        # Playwright : parcours complet dans le navigateur (mobile Pixel 7)
+npm run lint       # ESLint, fichiers limités à 400 lignes
+npm test           # Vitest : 214 tests (moteur, clients, recettes, économie, progression, sauvegarde, bot, interface jsdom)
+npm run bot        # le bot joue toute la campagne en headless, 5 graines par niveau, invariants vérifiés
+npm run e2e        # Playwright : campagne au doigt + tous les écrans, pause, onglet caché, stockage cassé (Pixel 7)
 npm run ci         # tout d'un coup
 ```
 
@@ -69,10 +70,13 @@ Les seuils d'étoiles sont calibrés sur un bot expert (`npx tsx outils/seuils.t
 ## Performance mobile
 
 - Rendu DOM avec mises à jour différentielles (aucune écriture si la valeur n'a pas changé).
-- Animations uniquement en `transform` et `opacity`, `contain: layout paint` sur la scène.
+- Aucune allocation par image dans la boucle : file d'événements vidée en place, objets réutilisés, boucles indexées, jauges arrondies avant d'écrire le style.
+- Rien n'est recalculé en pause ; la musique ne programme aucune note quand le contexte audio est suspendu ; un seul tampon de bruit partagé.
+- Animations uniquement en `transform` et `opacity` (jauges comprises), `contain: layout paint` sur la scène.
+- Rendu DOM et non canvas : pas de tampon à dimensionner selon `devicePixelRatio`, le navigateur rastérise à la densité de l'écran.
 - Images WebP dimensionnées à leur taille d'affichage, préchargées et décodées avant le jeu.
 - Pause automatique quand l'onglet passe en arrière-plan, `prefers-reduced-motion` respecté.
 
 ## Sauvegarde
 
-`src/core/save/sauvegarde.ts` : schéma versionné (v2), migrations successives (le format v1 du prototype est migré), validation stricte de chaque champ, somme de contrôle FNV-1a, copie de secours automatique, repli en mémoire si le stockage est interdit.
+`src/core/save/sauvegarde.ts` : schéma versionné (v2), migrations successives (le format v1 du prototype est migré), validation stricte de chaque champ, somme de contrôle FNV-1a, copie de secours automatique, repli en mémoire si le stockage est interdit. Une sauvegarde illisible (corrompue ou d'une version future) n'est jamais écrasée sans copie : elle est mise de côté sous `kevbistro.sauvegarde.illisible`.
