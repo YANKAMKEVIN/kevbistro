@@ -20,10 +20,12 @@ export function avancer(p: Partie, dt: number): void {
 function cuire(p: Partie, dt: number, enFeu: boolean): void {
   for (const poste of p.postes) {
     const def = posteDef(p.cuisine, poste.id);
-    poste.emplacements.forEach((e, index) => {
-      if (!e.entree) return;
+    const emplacements = poste.emplacements;
+    for (let index = 0; index < emplacements.length; index++) {
+      const e = emplacements[index]!;
+      if (!e.entree) continue;
       const c = cuissonDe(def, e.entree);
-      if (!c) return;
+      if (!c) continue;
       if (e.cuisson < c.duree) {
         e.cuisson += dt * poste.vitesse * (enFeu ? 2 : 1);
         if (e.cuisson >= c.duree) {
@@ -36,7 +38,7 @@ function cuire(p: Partie, dt: number, enFeu: boolean): void {
         e.attente += dt;
         if (avant < limite && e.attente >= limite) p.evenements.push({ type: 'brule', poste: poste.id, index });
       }
-    });
+    }
   }
 }
 
@@ -44,8 +46,8 @@ function arrivees(p: Partie, dt: number): void {
   if (p.aVenir <= 0) return;
   p.prochaineArrivee -= dt;
   if (p.prochaineArrivee > 0) return;
+  if (!p.sieges.includes(null)) return; // salle pleine : le client attendra (sans allouer à chaque image)
   const libres = p.sieges.map((c, i) => (c ? -1 : i)).filter((i) => i >= 0);
-  if (libres.length === 0) return;
   const siege = choisir(p.rng, libres);
   p.sieges[siege] = nouveauClient(p);
   p.aVenir--;
@@ -87,8 +89,9 @@ function nouveauClient(p: Partie): ClientEtat {
 }
 
 function patience(p: Partie, dt: number, enFeu: boolean): void {
-  p.sieges.forEach((c, siege) => {
-    if (!c) return;
+  for (let siege = 0; siege < p.sieges.length; siege++) {
+    const c = p.sieges[siege];
+    if (!c) continue;
     c.t += dt;
     if (c.phase === 'arrive' && c.t >= DUREE_ARRIVEE) {
       c.phase = 'attend';
@@ -108,14 +111,19 @@ function patience(p: Partie, dt: number, enFeu: boolean): void {
     } else if (c.phase === 'part' && c.t >= DUREE_DEPART) {
       p.sieges[siege] = null;
     }
-  });
+  }
 }
 
 function verifierFin(p: Partie): void {
   if (p.coeurs <= 0) {
     p.fin = 'ferme';
-  } else if (p.aVenir <= 0 && p.sieges.every((c) => c === null)) {
+  } else if (p.aVenir <= 0 && salleVide(p)) {
     p.fin = 'termine';
   }
   if (p.fin) p.evenements.push({ type: 'fin' });
+}
+
+function salleVide(p: Partie): boolean {
+  for (let i = 0; i < p.sieges.length; i++) if (p.sieges[i] !== null) return false;
+  return true;
 }

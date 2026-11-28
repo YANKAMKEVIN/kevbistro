@@ -5,7 +5,7 @@ import { prochaineAction } from '../../core/bot/bot';
 import type { Action } from '../../core/sim/actions';
 import { appliquer } from '../../core/sim/actions';
 import type { Evenement, Partie } from '../../core/sim/etat';
-import { creerPartie, viderEvenements } from '../../core/sim/etat';
+import { consommerEvenements, creerPartie } from '../../core/sim/etat';
 import { platDef } from '../../core/sim/regles';
 import { bilan } from '../../core/sim/score';
 import { avancer } from '../../core/sim/tick';
@@ -133,11 +133,13 @@ export function ecranJeu(app: App, route: Route): Ecran {
     }
   };
 
+  let premiereImage = true;
   const boucle = (t: number): void => {
     raf = requestAnimationFrame(boucle);
     const dt = Math.min(0.1, (t - (precedent || t)) / 1000);
     precedent = t;
-    if (demarre && !enPause && !fini) {
+    const actif = demarre && !enPause;
+    if (actif && !fini) {
       accumulateur += dt * app.vitesse;
       while (accumulateur >= PAS && !p.fin) {
         if (demo) {
@@ -151,8 +153,10 @@ export function ecranJeu(app: App, route: Route): Ecran {
       tuto?.mettreAJour(p);
       audio.intensite(p.coupDeFeu > 0);
     }
-    for (const e of viderEvenements(p)) surEvenement(e);
-    vue.rendre(dt);
+    const nbEvenements = consommerEvenements(p, surEvenement);
+    // En pause ou avant le départ, l'état est figé : on ne redessine que s'il s'est passé quelque chose.
+    if (actif || nbEvenements > 0 || premiereImage) vue.rendre(dt);
+    premiereImage = false;
   };
 
   const demarrer = (): void => {

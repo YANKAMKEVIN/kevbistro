@@ -188,3 +188,16 @@ export function viderEvenements(p: Partie): Evenement[] {
   p.evenements = [];
   return ev;
 }
+
+/**
+ * Passe chaque événement en attente à `traiter` puis vide la file en place.
+ * Contrairement à `viderEvenements`, n'alloue aucun tableau : c'est la version de la boucle de jeu.
+ */
+export function consommerEvenements(p: Partie, traiter: (e: Evenement) => void): number {
+  const file = p.evenements;
+  let n = 0;
+  // Un traitement peut en ajouter d'autres : ils sont traités dans la même passe.
+  for (; n < file.length; n++) traiter(file[n]!);
+  file.length = 0;
+  return n;
+}

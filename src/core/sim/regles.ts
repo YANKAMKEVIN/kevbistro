@@ -3,14 +3,27 @@ import type { Assiette, ClientEtat, Emplacement, Partie, PosteEtat } from './eta
 
 export type EtatEmplacement = 'vide' | 'cuisson' | 'pret' | 'brule';
 
+/** Index des postes par cuisine : évite une recherche linéaire (et une fermeture) à chaque image. */
+const INDEX_POSTES = new WeakMap<CuisineDef, Map<string, PosteDef>>();
+
 export function posteDef(c: CuisineDef, id: string): PosteDef {
-  const p = c.postes.find((x) => x.id === id);
+  let index = INDEX_POSTES.get(c);
+  if (!index) {
+    index = new Map(c.postes.map((x) => [x.id, x]));
+    INDEX_POSTES.set(c, index);
+  }
+  const p = index.get(id);
   if (!p) throw new Error(`Poste inconnu : ${id}`);
   return p;
 }
 
 export function cuissonDe(def: PosteDef, entree: ItemId): Cuisson | undefined {
-  return def.cuissons.find((c) => c.entree === entree);
+  const cuissons = def.cuissons;
+  for (let i = 0; i < cuissons.length; i++) {
+    const c = cuissons[i]!;
+    if (c.entree === entree) return c;
+  }
+  return undefined;
 }
 
 export function platDef(c: CuisineDef, id: string): PlatDef {
@@ -57,15 +70,24 @@ export function produitEmplacement(p: Partie, poste: PosteEtat, e: Emplacement):
   return cuisson.sortie;
 }
 
-/** Progression 0..1 de la cuisson, puis 0..1 vers la brûlure. */
-export function progression(p: Partie, poste: PosteEtat, e: Emplacement): { cuisson: number; brulure: number } {
-  if (!e.entree) return { cuisson: 0, brulure: 0 };
+export interface Progression {
+  cuisson: number;
+  brulure: number;
+}
+
+/**
+ * Progression 0..1 de la cuisson, puis 0..1 vers la brûlure.
+ * `sortie` permet de réutiliser un objet (aucune allocation dans la boucle de rendu).
+ */
+export function progression(p: Partie, poste: PosteEtat, e: Emplacement, sortie: Progression = { cuisson: 0, brulure: 0 }): Progression {
+  sortie.cuisson = 0;
+  sortie.brulure = 0;
+  if (!e.entree) return sortie;
   const cuisson = cuissonDe(posteDef(p.cuisine, poste.id), e.entree);
-  if (!cuisson) return { cuisson: 0, brulure: 0 };
-  return {
-    cuisson: Math.min(1, e.cuisson / cuisson.duree),
-    brulure: cuisson.brule ? Math.min(1, e.attente / (cuisson.brule.apres * p.brulureMult)) : 0,
-  };
+  if (!cuisson) return sortie;
+  sortie.cuisson = Math.min(1, e.cuisson / cuisson.duree);
+  sortie.brulure = cuisson.brule ? Math.min(1, e.attente / (cuisson.brule.apres * p.brulureMult)) : 0;
+  return sortie;
 }
 
 /** Cette garniture peut-elle aller sur une assiette de cette base ? */

@@ -38,35 +38,63 @@ export function bouton(texte: string, classe: string, fn: () => void, attrs: Att
   return b;
 }
 
-/** Met à jour un style ou un texte seulement s'il a changé (évite les recalculs inutiles). */
+/**
+ * Met à jour un style, un texte ou une classe seulement s'il a changé (évite les recalculs inutiles).
+ * Une table par type de valeur : aucune clé n'est construite à chaque appel, donc aucune allocation par image.
+ */
 export class Cache {
-  private valeurs = new WeakMap<Element, Map<string, string>>();
+  private readonly textes = new WeakMap<Element, string>();
+  private readonly styles = new WeakMap<Element, Map<string, string>>();
+  private readonly nombres = new WeakMap<Element, Map<string, number>>();
+  private readonly classes = new WeakMap<Element, Map<string, boolean>>();
+  private readonly attrs = new WeakMap<Element, Map<string, string>>();
 
-  private changed(el: Element, cle: string, v: string): boolean {
-    let m = this.valeurs.get(el);
+  private static table<V>(w: WeakMap<Element, Map<string, V>>, el: Element): Map<string, V> {
+    let m = w.get(el);
     if (!m) {
       m = new Map();
-      this.valeurs.set(el, m);
+      w.set(el, m);
     }
-    if (m.get(cle) === v) return false;
-    m.set(cle, v);
-    return true;
+    return m;
   }
 
   texte(el: HTMLElement, v: string): void {
-    if (this.changed(el, 'text', v)) el.textContent = v;
+    if (this.textes.get(el) === v) return;
+    this.textes.set(el, v);
+    el.textContent = v;
   }
 
   style(el: HTMLElement, prop: string, v: string): void {
-    if (this.changed(el, `s:${prop}`, v)) el.style.setProperty(prop, v);
+    const m = Cache.table(this.styles, el);
+    if (m.get(prop) === v) return;
+    m.set(prop, v);
+    el.style.setProperty(prop, v);
+  }
+
+  /**
+   * Variable CSS numérique arrondie à `pas` près : la chaîne n'est construite (et le style écrit)
+   * que si la valeur arrondie change, ce qui évite un toFixed par image pour chaque jauge.
+   */
+  nombre(el: HTMLElement, prop: string, v: number, pas = 0.005): void {
+    const arrondi = Math.round(v / pas) * pas;
+    const m = Cache.table(this.nombres, el);
+    if (m.get(prop) === arrondi) return;
+    m.set(prop, arrondi);
+    el.style.setProperty(prop, String(Math.round(arrondi * 1000) / 1000));
   }
 
   classe(el: HTMLElement, nom: string, actif: boolean): void {
-    if (this.changed(el, `c:${nom}`, actif ? '1' : '0')) el.classList.toggle(nom, actif);
+    const m = Cache.table(this.classes, el);
+    if (m.get(nom) === actif) return;
+    m.set(nom, actif);
+    el.classList.toggle(nom, actif);
   }
 
   attr(el: HTMLElement, nom: string, v: string): void {
-    if (this.changed(el, `a:${nom}`, v)) el.setAttribute(nom, v);
+    const m = Cache.table(this.attrs, el);
+    if (m.get(nom) === v) return;
+    m.set(nom, v);
+    el.setAttribute(nom, v);
   }
 }
 
