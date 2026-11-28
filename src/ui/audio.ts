@@ -26,6 +26,8 @@ export class Audio {
   private lieu = 'toit';
   private tempo = 110;
   private intense = false;
+  /** Bruit blanc partagé (2 s) : chaque bruitage en lit un extrait au lieu d'allouer un nouveau tampon. */
+  private tamponBruit: AudioBuffer | null = null;
   sons = true;
   musique = true;
 
@@ -70,10 +72,7 @@ export class Audio {
   private bruit(duree: number, o: { vol?: number; freq?: number; q?: number; delai?: number; type?: BiquadFilterType } = {}): void {
     if (!this.ctx || !this.maitre) return;
     const t = this.ctx.currentTime + (o.delai ?? 0);
-    const n = Math.floor(this.ctx.sampleRate * duree);
-    const buf = this.ctx.createBuffer(1, n, this.ctx.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const buf = this.bruitBlanc(this.ctx);
     const src = this.ctx.createBufferSource();
     src.buffer = buf;
     const filtre = this.ctx.createBiquadFilter();
@@ -84,7 +83,19 @@ export class Audio {
     g.gain.setValueAtTime(o.vol ?? 0.2, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
     src.connect(filtre).connect(g).connect(this.maitre);
-    src.start(t);
+    // Extrait pris à un endroit au hasard du tampon pour que deux bruits successifs ne sonnent pas pareil.
+    const d = Math.min(duree, buf.duration);
+    src.start(t, Math.random() * Math.max(0, buf.duration - d), d);
+  }
+
+  private bruitBlanc(ctx: AudioContext): AudioBuffer {
+    if (this.tamponBruit && this.tamponBruit.sampleRate === ctx.sampleRate) return this.tamponBruit;
+    const n = Math.floor(ctx.sampleRate * 2);
+    const buf = ctx.createBuffer(1, n, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    this.tamponBruit = buf;
+    return buf;
   }
 
   jouer(s: Son): void {
@@ -141,7 +152,9 @@ export class Audio {
   }
 
   private jouerPas(): void {
-    if (!this.musique || !this.ctx || !this.busMusique) {
+    // Contexte suspendu (onglet caché) : son horloge est figée, programmer des notes les empilerait
+    // toutes au même instant et elles partiraient d'un coup au retour.
+    if (!this.musique || !this.ctx || !this.busMusique || this.ctx.state !== 'running') {
       this.pas++;
       return;
     }
