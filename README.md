@@ -45,8 +45,8 @@ src/ui/              interface DOM
   screens/           titre, carte, partie, résultat, boutique, réglages
   audio.ts           sons et musique procédurale
 src/styles/          CSS (jetons de couleur, boutons, écrans, cuisine)
-tests/               tests Vitest (moteur, contenu, sauvegarde, progression, campagne complète par le bot)
-e2e/                 parcours Playwright : tutoriel, boutique, puis les 15 services joués au doigt
+tests/               tests Vitest (moteur, clients, recettes, économie, sauvegarde, progression, bot, interface jsdom)
+e2e/                 Playwright : tutoriel, les 15 services joués au doigt, tous les écrans et cas limites
 outils/              pipeline d'images, captures, calibrage des étoiles
 ```
 
@@ -56,23 +56,39 @@ Le moteur avance à pas fixe (1/60 s) et ne connaît que des **actions** (`sourc
 
 ```bash
 npm run typecheck  # TypeScript strict (noUncheckedIndexedAccess)
-npm run lint       # ESLint, fichiers limités à 450 lignes
-npm test           # Vitest : moteur, contenu, sauvegarde, progression, campagne complète
-npm run e2e        # Playwright : parcours complet dans le navigateur (mobile Pixel 7)
+npm run lint       # ESLint, fichiers limités à 400 lignes
+npm test           # Vitest : 278 tests (moteur, clients, recettes, économie, progression, sauvegarde et récupération, bot, audio sur faux Web Audio, interface jsdom)
+npm run bot        # le bot joue toute la campagne en headless, 5 graines par niveau, invariants vérifiés
+npm run e2e        # Playwright (Pixel 7) : campagne, tous les écrans, pause, onglet caché, stockage cassé,
+                   # sauvegarde mise de côté, sons, tactile réel (CDP) et mesure de performance
 npm run ci         # tout d'un coup
 ```
 
 La CI GitHub Actions (`.github/workflows/ci.yml`) bloque toute fusion si l'un de ces contrôles échoue.
+
+Le port du serveur e2e se règle avec `PORT_E2E` (4173 par défaut).
+
+- **Tactile réel** (`e2e/tactile.spec.ts`) : un service complet, du titre au résultat, joué par de vrais événements tactiles (`Input.dispatchTouchEvent`) ; le navigateur fait lui-même le test de visée, donc une cible couverte par un voile ferait échouer le test. Vérifie aussi l'absence de zoom et de défilement, et le double toucher rapide.
+- **Sons** (`tests/audio.test.ts`, `e2e/audio.spec.ts`) : quels sons jouent, coupure respectée (zéro son), rien n'est programmé onglet caché et aucune rafale au retour.
+- **Performance** (`e2e/perf.spec.ts`) : 5 s au cœur du service le plus chargé (`gare-5`), bot actif ; images par seconde, temps JS par image (moyenne, p95), temps script + style + mise en page, croissance du DOM. Seuils larges anti-régression ; chiffres dans `rapport-perf/perf.json`, publiés en artefact et dans le résumé de la CI. Mesure locale : 60 images/s, 0,13 ms de JS par image en moyenne (p95 0,8 ms).
 
 Les seuils d'étoiles sont calibrés sur un bot expert (`npx tsx outils/seuils.ts`) : 3 étoiles demandent environ 82 % de sa recette.
 
 ## Performance mobile
 
 - Rendu DOM avec mises à jour différentielles (aucune écriture si la valeur n'a pas changé).
-- Animations uniquement en `transform` et `opacity`, `contain: layout paint` sur la scène.
+- Aucune allocation par image dans la boucle : file d'événements vidée en place, objets réutilisés, boucles indexées, jauges arrondies avant d'écrire le style.
+- Rien n'est recalculé en pause ; la musique ne programme aucune note quand le contexte audio est suspendu ; un seul tampon de bruit partagé.
+- Animations uniquement en `transform` et `opacity` (jauges comprises), `contain: layout paint` sur la scène.
+- Rendu DOM et non canvas : pas de tampon à dimensionner selon `devicePixelRatio`, le navigateur rastérise à la densité de l'écran.
 - Images WebP dimensionnées à leur taille d'affichage, préchargées et décodées avant le jeu.
 - Pause automatique quand l'onglet passe en arrière-plan, `prefers-reduced-motion` respecté.
 
 ## Sauvegarde
 
-`src/core/save/sauvegarde.ts` : schéma versionné (v2), migrations successives (le format v1 du prototype est migré), validation stricte de chaque champ, somme de contrôle FNV-1a, copie de secours automatique, repli en mémoire si le stockage est interdit.
+`src/core/save/sauvegarde.ts` : schéma versionné (v2), migrations successives (le format v1 du prototype est migré), validation stricte de chaque champ, somme de contrôle FNV-1a, copie de secours automatique, repli en mémoire si le stockage est interdit. Une sauvegarde illisible (corrompue ou d'une version future) n'est jamais écrasée sans copie : elle est mise de côté sous `kevbistro.sauvegarde.illisible`.
+
+Le joueur en est averti (pastille sur le bouton Réglages) et, depuis les réglages (`src/core/save/recuperation.ts`), peut :
+- la **restaurer** si son contenu se relit malgré une somme de contrôle fausse (la partie actuelle devient la copie de secours) ;
+- l'**exporter** dans un fichier `kevbistro-sauvegarde-AAAA-MM-JJ.json` (seul choix pour une sauvegarde d'une version future ou trop abîmée) ;
+- l'**oublier**, après confirmation.

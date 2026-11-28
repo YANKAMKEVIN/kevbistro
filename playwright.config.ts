@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// Port du serveur de prévisualisation : réglable (machines partagées), 4173 par défaut.
+const port = Number(process.env['PORT_E2E'] ?? 4173);
+
 export default defineConfig({
   testDir: 'e2e',
   timeout: 600_000,
@@ -9,13 +12,13 @@ export default defineConfig({
   retries: process.env['CI'] ? 1 : 0,
   reporter: process.env['CI'] ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: 'http://localhost:4173',
+    baseURL: `http://localhost:${port}`,
     ...devices['Pixel 7'],
     trace: 'off',
   },
   webServer: {
-    command: 'npx vite preview --port 4173 --strictPort',
-    port: 4173,
+    command: `npx vite preview --port ${port} --strictPort`,
+    port,
     reuseExistingServer: !process.env['CI'],
   },
 });

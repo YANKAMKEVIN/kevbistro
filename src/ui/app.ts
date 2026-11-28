@@ -1,5 +1,6 @@
 import type { Sauvegarde, Stockage } from '../core/save/sauvegarde';
 import { charger, ecrire } from '../core/save/sauvegarde';
+import { mettreDeCote } from '../core/save/recuperation';
 import type { Bilan } from '../core/sim/score';
 import { audio } from './audio';
 import { h } from './dom';
@@ -30,8 +31,11 @@ export class App {
   readonly vitesse: number;
   readonly routeur: Partial<Record<Route['ecran'], FabriqueEcran>> = {};
   route: Route = { ecran: 'titre' };
+  /** Une sauvegarde illisible attend le joueur dans les réglages (restaurer, exporter ou oublier). */
+  misDeCote: boolean;
 
-  constructor(racine: HTMLElement, private readonly stockage: Stockage) {
+  constructor(racine: HTMLElement, readonly stockage: Stockage) {
+    this.misDeCote = mettreDeCote(stockage);
     this.sauvegarde = charger(stockage).sauvegarde;
     this.appliquerReglages();
     const params = new URLSearchParams(location.search);
@@ -55,6 +59,12 @@ export class App {
   sauver(s: Sauvegarde): void {
     this.sauvegarde = s;
     ecrire(this.stockage, s);
+    this.appliquerReglages();
+  }
+
+  /** Adopte une sauvegarde déjà écrite dans le stockage (après une restauration), sans la réécrire. */
+  adopter(s: Sauvegarde): void {
+    this.sauvegarde = s;
     this.appliquerReglages();
   }
 

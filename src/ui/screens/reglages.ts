@@ -3,6 +3,7 @@ import type { Reglages } from '../../core/save/sauvegarde';
 import type { App, Ecran, Route } from '../app';
 import { audio } from '../audio';
 import { bouton, h } from '../dom';
+import { encartRecuperation } from './recuperation';
 
 export function ecranReglages(app: App, route: Route): Ecran {
   const retour: Route = route.ecran === 'reglages' ? route.retour : { ecran: 'titre' };
@@ -23,6 +24,7 @@ export function ecranReglages(app: App, route: Route): Ecran {
   const el = h('div', { class: 'ecran-reglages' },
     h('div', { class: 'carte-menu' },
       h('div', { class: 'carte-menu-titre', text: 'Réglages' }),
+      encartRecuperation(app, () => app.aller({ ecran: 'reglages', retour })),
       interrupteur('musique', 'Musique'),
       interrupteur('sons', 'Bruitages'),
       interrupteur('vibrations', 'Vibrations'),

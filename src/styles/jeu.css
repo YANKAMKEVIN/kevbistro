@@ -48,7 +48,8 @@
 .servi > .coche { transform: scale(1); }
 .servi > .plat, .servi > .objet { opacity: 0.35; filter: grayscale(0.6); }
 .jauge { width: 140px; height: 16px; border: 3px solid var(--encre); border-radius: 99px; background: #e8dccb; overflow: hidden; }
-.jauge i { display: block; height: 100%; width: calc(var(--r, 1) * 100%); background: hsl(var(--teinte, 120) 70% 48%); border-radius: 99px; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.15); }
+/* Jauges animées en transform (pas en width) : aucune mise en page recalculée à chaque image. */
+.jauge i { display: block; height: 100%; width: 100%; transform: translateX(calc((var(--r, 1) - 1) * 100%)); background: hsl(var(--teinte, 120) 70% 48%); border-radius: 99px; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.15); }
 .jeu.en-feu .jauge i { background: linear-gradient(90deg, #ffd25a, #ff7b2e); }
 
 /* Comptoir & assiettes */
@@ -115,7 +116,7 @@
 .jeu:has(.assiette.selection) .poubelle { animation: appel 0.7s ease-in-out infinite; }
 @keyframes appel { 50% { transform: scale(1.1) rotate(-5deg); } }
 .coupdefeu { position: relative; height: 104px; border-radius: 30px; border: 5px solid var(--encre); background: #3a2416; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 6px 0 var(--encre); cursor: pointer; }
-.coupdefeu-jauge { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--p, 0) * 100%); background: linear-gradient(180deg, #ffd25a, #ff7b2e 60%, #e8452c); transition: width 0.25s; }
+.coupdefeu-jauge { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; transform: translateX(calc((var(--p, 0) - 1) * 100%)); background: linear-gradient(180deg, #ffd25a, #ff7b2e 60%, #e8452c); transition: transform 0.25s; }
 .coupdefeu img { position: relative; width: 70px; height: 70px; object-fit: contain; filter: drop-shadow(0 3px 0 var(--encre)); }
 .coupdefeu-texte { position: relative; font: 400 34px/1 var(--titre); color: #fff; text-shadow: 0 3px 0 var(--encre); -webkit-text-stroke: 2px var(--encre); paint-order: stroke fill; letter-spacing: 1px; }
 .coupdefeu.prete { animation: prete 0.8s ease-in-out infinite; }
@@ -149,6 +150,23 @@
 @keyframes secoue { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 .jeu.tremble { animation: tremble 0.35s ease-in-out; }
 @keyframes tremble { 20% { transform: translate(-6px, 3px); } 40% { transform: translate(5px, -4px); } 60% { transform: translate(-4px, 2px); } 80% { transform: translate(3px, -2px); } }
+
+/* Retours sur les actions clés */
+.fx-envol { position: absolute; transform: translate(-50%, -50%); animation: envol 0.5s cubic-bezier(0.45, 0, 0.55, 1) forwards; }
+.fx-envol > * { width: 100%; height: 100%; }
+@keyframes envol {
+  0% { transform: translate(-50%, -50%) scale(1); }
+  45% { transform: translate(calc(-50% + var(--dx) * 0.45), calc(-50% + var(--dy) * 0.45 - 70px)) scale(1.08) rotate(-6deg); }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.35); opacity: 0; }
+}
+.pastille.encaisse { animation: encaisse 0.35s cubic-bezier(0.2, 1.8, 0.4, 1); }
+@keyframes encaisse { 40% { transform: scale(1.14); } }
+.coupdefeu.nourrie img { animation: nourrie 0.45s cubic-bezier(0.2, 1.8, 0.4, 1); }
+@keyframes nourrie { 40% { transform: scale(1.3) rotate(-8deg); } }
+.coeur.brise { animation: brise 0.6s ease-out; }
+@keyframes brise { 0% { transform: scale(1); filter: drop-shadow(0 3px 0 var(--encre)); opacity: 1; } 25% { transform: scale(1.35) rotate(10deg); } 50% { transform: scale(1.1) rotate(-14deg); } }
+.poubelle.avale img { animation: avale 0.4s cubic-bezier(0.2, 1.6, 0.4, 1); }
+@keyframes avale { 30% { transform: scale(1.12, 0.86); } 60% { transform: scale(0.94, 1.08); } }
 
 /* Tutoriel */
 .tuto { position: absolute; left: 12px; right: 12px; bottom: 16px; z-index: 9; display: flex; align-items: flex-end; gap: 6px; pointer-events: none; transition: opacity 0.3s; }

@@ -59,7 +59,8 @@ export interface ClientEtat {
 
 export type Evenement =
   | { type: 'arrivee'; siege: number }
-  | { type: 'servi'; siege: number; item: ItemId }
+  /** `depuis` : d'où part l'objet servi (`assiette:2`, `emplacement:grill:0`), pour l'animer. */
+  | { type: 'servi'; siege: number; item: ItemId; depuis: string }
   | { type: 'paye'; siege: number; prix: number; pourboire: number; combo: number }
   | { type: 'colere'; siege: number }
   | { type: 'cuit'; poste: string; index: number }
@@ -187,4 +188,17 @@ export function viderEvenements(p: Partie): Evenement[] {
   const ev = p.evenements;
   p.evenements = [];
   return ev;
+}
+
+/**
+ * Passe chaque événement en attente à `traiter` puis vide la file en place.
+ * Contrairement à `viderEvenements`, n'alloue aucun tableau : c'est la version de la boucle de jeu.
+ */
+export function consommerEvenements(p: Partie, traiter: (e: Evenement) => void): number {
+  const file = p.evenements;
+  let n = 0;
+  // Un traitement peut en ajouter d'autres : ils sont traités dans la même passe.
+  for (; n < file.length; n++) traiter(file[n]!);
+  file.length = 0;
+  return n;
 }

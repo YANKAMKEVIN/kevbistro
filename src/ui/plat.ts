@@ -46,8 +46,3 @@ export function composerPlat(cuisine: CuisineDef, base: ItemId | null, garniture
   }
   return boite;
 }
-
-/** Clé de rendu d'une assiette (pour ne recomposer qu'en cas de changement). */
-export function clePlat(base: ItemId | null, garnitures: readonly ItemId[]): string {
-  return `${base ?? ''}|${[...garnitures].sort().join(',')}`;
-}

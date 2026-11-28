@@ -9,6 +9,9 @@ export function ouvrirModale(parent: HTMLElement, contenu: HTMLElement, classe =
     el,
     fermer: () => {
       el.classList.remove('ouverte');
+      // Le voile reste 220 ms le temps du fondu : il ne doit plus intercepter les touchers,
+      // sinon les premiers gestes après « C'est parti ! » ou « Reprendre » sont perdus.
+      el.classList.add('fermee');
       window.setTimeout(() => el.remove(), 220);
     },
   };

@@ -1,12 +1,13 @@
 import { client as clientDef } from '../../core/content/clients';
 import { item } from '../../core/content/items';
 import { lieu } from '../../core/content/lieux';
-import type { ClientEtat, Partie } from '../../core/sim/etat';
+import type { Assiette, ClientEtat, Partie } from '../../core/sim/etat';
 import { COEURS } from '../../core/sim/etat';
+import type { Progression } from '../../core/sim/regles';
 import { etatEmplacement, objetsUtiles, platDef, produitEmplacement, progression } from '../../core/sim/regles';
 import { url } from '../assets';
 import { Cache, h } from '../dom';
-import { clePlat, composerPlat, imageObjet } from '../plat';
+import { composerPlat, imageObjet } from '../plat';
 
 interface RefSiege {
   racine: HTMLElement;
@@ -17,7 +18,18 @@ interface RefSiege {
 
 interface RefEmplacement {
   racine: HTMLElement;
-  cle: string;
+  objet: HTMLElement;
+  produit: string | null;
+  etat: string;
+}
+
+interface RefAssiette {
+  racine: HTMLElement;
+  zone: HTMLElement;
+  /** Dernier état dessiné : base, tableau de garnitures (identité) et sa longueur. */
+  base: string | null;
+  garnitures: readonly string[] | null;
+  n: number;
 }
 
 /** Construit et met à jour la vue d'une partie. Aucune logique de jeu ici. */
@@ -28,8 +40,10 @@ export class VueJeu {
   readonly boutonPause: HTMLButtonElement;
   private readonly cache = new Cache();
   private readonly sieges: RefSiege[] = [];
-  private readonly assiettes: { racine: HTMLElement; cle: string }[] = [];
-  private readonly emplacements = new Map<string, RefEmplacement>();
+  private readonly assiettes: RefAssiette[] = [];
+  /** Références des emplacements, alignées sur p.postes (undefined : poste masqué à ce niveau). */
+  private readonly emplacements: (RefEmplacement | undefined)[][] = [];
+  private readonly pr: Progression = { cuisson: 0, brulure: 0 };
   private readonly restants: HTMLElement;
   private readonly coeurs: HTMLElement[] = [];
   private readonly flamme: HTMLElement;
@@ -67,23 +81,27 @@ export class VueJeu {
 
     const zoneAssiettes = h('div', { class: 'assiettes' });
     p.assiettes.forEach((_, i) => {
+      const zone = h('div', { class: 'assiette-plat' });
       const racine = h('div', { class: 'assiette', 'data-assiette': String(i), role: 'button', tabindex: '0', 'aria-label': `Assiette ${i + 1}` },
-        h('img', { class: 'assiette-fond', src: url('assiette'), alt: '' }), h('div', { class: 'assiette-plat' }));
+        h('img', { class: 'assiette-fond', src: url('assiette'), alt: '' }), zone);
       zoneAssiettes.append(racine);
-      this.assiettes.push({ racine, cle: '' });
+      this.assiettes.push({ racine, zone, base: null, garnitures: null, n: 0 });
     });
 
     const utiles = objetsUtiles(p.cuisine, p.niveau.plats.map((x) => x.id), p.niveau.accompagnements);
     const postes = h('div', { class: 'postes' });
     for (const poste of p.postes) {
+      const refs: (RefEmplacement | undefined)[] = [];
+      this.emplacements.push(refs);
       const def = p.cuisine.postes.find((x) => x.id === poste.id);
       if (!def || !def.cuissons.some((cu) => utiles.has(cu.entree))) continue;
       const emps = h('div', { class: 'emplacements' });
       poste.emplacements.forEach((_, i) => {
+        const objet = h('div', { class: 'emp-objet' });
         const racine = h('div', { class: 'emp', 'data-emplacement': `${poste.id}:${i}`, role: 'button', tabindex: '0', 'aria-label': `${def.nom} ${i + 1}` },
-          h('div', { class: 'emp-anneau' }), h('div', { class: 'emp-objet' }), h('div', { class: 'emp-fumee' }));
+          h('div', { class: 'emp-anneau' }), objet, h('div', { class: 'emp-fumee' }));
         emps.append(racine);
-        this.emplacements.set(`${poste.id}:${i}`, { racine, cle: '' });
+        refs[i] = { racine, objet, produit: null, etat: '' };
       });
       const carte = h('div', { class: `poste poste-${poste.id}`, 'data-poste': poste.id },
         h('img', { class: 'poste-image', src: url(def.sprite), alt: def.nom }), emps, h('span', { class: 'etiquette', text: def.nom }));
@@ -127,6 +145,22 @@ export class VueJeu {
     return { x: (r.left + r.width / 2 - s.left) / echelle, y: (r.top + r.height / 2 - s.top) / echelle };
   }
 
+  /** Centre et taille (coordonnées de scène) d'un élément. */
+  boite(el: Element): { x: number; y: number; l: number; h: number } {
+    const r = el.getBoundingClientRect();
+    const s = this.el.getBoundingClientRect();
+    const echelle = s.width / 720 || 1;
+    return { x: (r.left + r.width / 2 - s.left) / echelle, y: (r.top + r.height / 2 - s.top) / echelle, l: r.width / echelle, h: r.height / echelle };
+  }
+
+  get flammeEl(): HTMLElement {
+    return this.flamme;
+  }
+
+  coeur(i: number): HTMLElement | undefined {
+    return this.coeurs[i];
+  }
+
   element(selecteur: string): HTMLElement | null {
     return this.el.querySelector<HTMLElement>(selecteur);
   }
@@ -135,6 +169,10 @@ export class VueJeu {
     return this.sieges[i]?.racine;
   }
 
+  /**
+   * Met la vue à jour depuis l'état. Appelée à chaque image : aucune allocation dans le cas courant
+   * (boucles indexées, objets réutilisés, écritures DOM seulement quand une valeur change).
+   */
   rendre(dt: number): void {
     const p = this.p;
     const c = this.cache;
@@ -142,50 +180,70 @@ export class VueJeu {
     this.piecesAffichees += (p.pieces - this.piecesAffichees) * Math.min(1, dt * 8);
     if (Math.abs(p.pieces - this.piecesAffichees) < 0.5) this.piecesAffichees = p.pieces;
     c.texte(this.hudPieces, String(Math.round(this.piecesAffichees)));
-    const assis = p.sieges.filter((x) => x && x.phase !== 'part').length;
+    let assis = 0;
+    for (let i = 0; i < p.sieges.length; i++) {
+      const cl = p.sieges[i] ?? null;
+      if (cl && cl.phase !== 'part') assis++;
+      this.rendreSiege(i, cl);
+    }
     c.texte(this.restants, String(p.aVenir + assis));
-    this.coeurs.forEach((el, i) => c.classe(el, 'perdu', i >= p.coeurs));
+    for (let i = 0; i < this.coeurs.length; i++) c.classe(this.coeurs[i]!, 'perdu', i >= p.coeurs);
 
-    p.sieges.forEach((cl, i) => this.rendreSiege(i, cl));
-    p.assiettes.forEach((a, i) => {
+    for (let i = 0; i < p.assiettes.length; i++) {
       const ref = this.assiettes[i];
-      if (!ref) return;
-      const cle = clePlat(a.base, a.garnitures);
-      if (cle !== ref.cle) {
-        ref.cle = cle;
-        const zone = ref.racine.querySelector('.assiette-plat');
-        zone?.replaceChildren(composerPlat(p.cuisine, a.base, a.garnitures));
+      const a = p.assiettes[i];
+      if (!ref || !a) continue;
+      if (this.assietteChangee(ref, a)) {
+        ref.zone.replaceChildren(composerPlat(p.cuisine, a.base, a.garnitures));
         ref.racine.classList.remove('rebond');
         void ref.racine.offsetWidth;
         if (a.base) ref.racine.classList.add('rebond');
       }
       c.classe(ref.racine, 'selection', p.selection === i);
       c.classe(ref.racine, 'pleine', a.base !== null);
-    });
-    for (const poste of p.postes) {
-      poste.emplacements.forEach((e, i) => {
-        const ref = this.emplacements.get(`${poste.id}:${i}`);
-        if (!ref) return;
+    }
+    const pr = this.pr;
+    for (let k = 0; k < p.postes.length; k++) {
+      const poste = p.postes[k]!;
+      const refs = this.emplacements[k];
+      if (!refs) continue;
+      for (let i = 0; i < poste.emplacements.length; i++) {
+        const ref = refs[i];
+        const e = poste.emplacements[i];
+        if (!ref || !e) continue;
         const etat = etatEmplacement(p, poste, e);
         const produit = produitEmplacement(p, poste, e);
-        const cle = `${produit ?? ''}|${etat}`;
-        if (cle !== ref.cle) {
-          ref.cle = cle;
-          ref.racine.querySelector('.emp-objet')?.replaceChildren(...(produit ? [imageObjet(produit)] : []));
+        if (produit !== ref.produit || etat !== ref.etat) {
+          ref.produit = produit;
+          ref.etat = etat;
+          if (produit) ref.objet.replaceChildren(imageObjet(produit));
+          else ref.objet.replaceChildren();
           ref.racine.dataset['etat'] = etat;
         }
-        const pr = progression(p, poste, e);
-        c.style(ref.racine, '--p', pr.cuisson.toFixed(3));
-        c.style(ref.racine, '--b', pr.brulure.toFixed(3));
+        progression(p, poste, e, pr);
+        c.nombre(ref.racine, '--p', pr.cuisson);
+        c.nombre(ref.racine, '--b', pr.brulure);
         c.classe(ref.racine, 'danger', etat === 'pret' && pr.brulure > 0.55);
-      });
+      }
     }
-    c.style(this.flamme, '--p', (p.coupDeFeu > 0 ? p.coupDeFeu / 8 : p.flamme).toFixed(3));
+    c.nombre(this.flamme, '--p', p.coupDeFeu > 0 ? p.coupDeFeu / 8 : p.flamme);
     c.classe(this.flamme, 'prete', p.flamme >= 1 && p.coupDeFeu <= 0);
     c.classe(this.el, 'en-feu', p.coupDeFeu > 0);
     c.texte(this.combo, `×${p.combo}`);
     c.classe(this.combo.parentElement as HTMLElement, 'actif', p.combo >= 2);
     c.texte(this.flammeTexte, p.coupDeFeu > 0 ? `${Math.ceil(p.coupDeFeu)} s` : p.flamme >= 1 ? 'COUP DE FEU !' : 'COUP DE FEU');
+  }
+
+  /**
+   * Le moteur remplace le tableau de garnitures quand l'assiette est vidée ou reçoit une base,
+   * et y ajoute sinon : comparer identité + longueur suffit, sans recalculer de clé texte.
+   */
+  private assietteChangee(ref: RefAssiette, a: Assiette): boolean {
+    if (ref.base === a.base && ref.garnitures === a.garnitures && ref.n === a.garnitures.length) return false;
+    ref.base = a.base;
+    ref.garnitures = a.garnitures;
+    ref.n = a.garnitures.length;
+    return true;
   }
 
   private rendreSiege(i: number, cl: ClientEtat | null): void {
@@ -208,11 +266,13 @@ export class VueJeu {
     const ratio = cl.patience / cl.patienceMax;
     c.classe(ref.racine, 'impatient', cl.phase === 'attend' && ratio < 0.3);
     if (ref.jauge) {
-      c.style(ref.jauge, '--r', ratio.toFixed(3));
-      c.style(ref.jauge, '--teinte', String(Math.round(ratio * 120)));
+      c.nombre(ref.jauge, '--r', ratio);
+      c.nombre(ref.jauge, '--teinte', Math.round(ratio * 120), 1);
     }
-    const servis = [cl.commande.platServi, ...cl.commande.accServis];
-    ref.coches.forEach((el, k) => c.classe(el, 'servi', servis[k] === true));
+    const commande = cl.commande;
+    for (let k = 0; k < ref.coches.length; k++) {
+      c.classe(ref.coches[k]!, 'servi', k === 0 ? commande.platServi : commande.accServis[k - 1] === true);
+    }
   }
 
   private construireSiege(ref: RefSiege, cl: ClientEtat): void {

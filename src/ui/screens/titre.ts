@@ -30,7 +30,8 @@ export function ecranTitre(app: App): Ecran {
         h('span', {}, h('img', { src: url('etoile'), alt: '' }), String(etoilesTotales(s))),
         h('span', {}, h('img', { src: url('piece'), alt: '' }), String(s.pieces))),
       h('div', { class: 'titre-bas' },
-        bouton('Réglages', 'btn-creme petit', () => app.aller({ ecran: 'reglages', retour: { ecran: 'titre' } })),
+        bouton('Réglages', `btn-creme petit${app.misDeCote ? ' alerte' : ''}`, () => app.aller({ ecran: 'reglages', retour: { ecran: 'titre' } }),
+          app.misDeCote ? { 'aria-label': 'Réglages : une sauvegarde a été mise de côté', 'data-alerte-recup': '' } : {}),
         nouveau ? null : bouton('Boutique', 'btn-creme petit', () => app.aller({ ecran: 'boutique' })))),
     h('p', { class: 'credits', text: 'Un jeu original Kevin Creations' }),
   );

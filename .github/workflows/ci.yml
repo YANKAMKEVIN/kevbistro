@@ -13,6 +13,7 @@ jobs:
   qualite:
     name: Types, lint, tests et build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,6 +24,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
+      - name: "Bot : campagne complète en headless (15 services, 5 graines par niveau)"
+        run: npm run bot
       - run: npx vite build
       - uses: actions/upload-artifact@v4
         with:
@@ -32,6 +35,7 @@ jobs:
   parcours:
     name: Parcours complet dans le navigateur
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     needs: qualite
     steps:
       - uses: actions/checkout@v4
@@ -43,6 +47,19 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npx vite build
       - run: npm run e2e
+      - name: "Mesure de performance (5 s de service chargé) en artefact"
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rapport-perf
+          path: rapport-perf
+          if-no-files-found: warn
+      - name: "Résumé de la mesure de performance"
+        if: always()
+        run: |
+          if [ -f rapport-perf/perf.json ]; then
+            { echo '### Performance (gare-5, 5 s de service chargé)'; echo '```json'; cat rapport-perf/perf.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

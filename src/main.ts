@@ -6,6 +6,7 @@ import './styles/base.css';
 import './styles/ui.css';
 import './styles/ecrans.css';
 import './styles/jeu.css';
+import { NIVEAUX } from './core/content/niveaux';
 import { App } from './ui/app';
 import { precharger } from './ui/assets';
 import { stockageNavigateur } from './ui/stockage';
@@ -31,8 +32,9 @@ async function demarrer(): Promise<void> {
   app.routeur.boutique = ecranBoutique;
   app.routeur.reglages = ecranReglages;
   exposerCrochets(app);
+  // ?niveau=… lance directement un service ; un identifiant inconnu ramène au titre au lieu de planter.
   const niveau = new URLSearchParams(location.search).get('niveau');
-  app.aller(niveau ? { ecran: 'jeu', niveau } : { ecran: 'titre' });
+  app.aller(niveau && NIVEAUX.some((n) => n.id === niveau) ? { ecran: 'jeu', niveau } : { ecran: 'titre' });
   window.setTimeout(() => document.getElementById('chargement')?.remove(), 600);
 }
 
