@@ -9,6 +9,8 @@
 export const VERSION_SAUVEGARDE = 2;
 export const CLE_PRINCIPALE = 'kevbistro.sauvegarde';
 export const CLE_SECOURS = 'kevbistro.sauvegarde.secours';
+/** Dernière sauvegarde illisible (corrompue ou d'une version future), mise de côté au lieu d'être écrasée. */
+export const CLE_ILLISIBLE = 'kevbistro.sauvegarde.illisible';
 
 export interface ResultatNiveau {
   etoiles: number;
@@ -184,11 +186,18 @@ export function charger(st: Stockage, maintenant = Date.now()): { sauvegarde: Sa
   return { sauvegarde: sauvegardeNeuve(maintenant), source: 'neuve' };
 }
 
-/** Écrit la sauvegarde ; l'ancienne principale valide devient la copie de secours. */
+/**
+ * Écrit la sauvegarde ; l'ancienne principale valide devient la copie de secours.
+ * Une principale illisible (corrompue, ou écrite par une version plus récente du jeu)
+ * n'est jamais perdue : elle est mise de côté sous CLE_ILLISIBLE avant d'être remplacée.
+ */
 export function ecrire(st: Stockage, s: Sauvegarde, maintenant = Date.now()): boolean {
   try {
     const actuelle = st.getItem(CLE_PRINCIPALE);
-    if (actuelle && deserialiser(actuelle)) st.setItem(CLE_SECOURS, actuelle);
+    if (actuelle) {
+      if (deserialiser(actuelle)) st.setItem(CLE_SECOURS, actuelle);
+      else st.setItem(CLE_ILLISIBLE, actuelle);
+    }
     st.setItem(CLE_PRINCIPALE, serialiser({ ...s, majLe: maintenant }));
     return true;
   } catch {
