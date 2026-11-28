@@ -47,6 +47,19 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npx vite build
       - run: npm run e2e
+      - name: "Mesure de performance (5 s de service chargé) en artefact"
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rapport-perf
+          path: rapport-perf
+          if-no-files-found: warn
+      - name: "Résumé de la mesure de performance"
+        if: always()
+        run: |
+          if [ -f rapport-perf/perf.json ]; then
+            { echo '### Performance (gare-5, 5 s de service chargé)'; echo '```json'; cat rapport-perf/perf.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
