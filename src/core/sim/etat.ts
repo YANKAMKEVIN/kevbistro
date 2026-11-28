@@ -59,7 +59,8 @@ export interface ClientEtat {
 
 export type Evenement =
   | { type: 'arrivee'; siege: number }
-  | { type: 'servi'; siege: number; item: ItemId }
+  /** `depuis` : d'où part l'objet servi (`assiette:2`, `emplacement:grill:0`), pour l'animer. */
+  | { type: 'servi'; siege: number; item: ItemId; depuis: string }
   | { type: 'paye'; siege: number; prix: number; pourboire: number; combo: number }
   | { type: 'colere'; siege: number }
   | { type: 'cuit'; poste: string; index: number }

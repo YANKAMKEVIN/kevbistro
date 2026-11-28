@@ -98,8 +98,10 @@ export class Audio {
     return buf;
   }
 
-  jouer(s: Son): void {
+  /** `combo` : pour les pièces, la note monte d'un ton par client servi d'affilée (jusqu'à une quinte). */
+  jouer(s: Son, combo = 1): void {
     if (!this.sons || !this.ctx) return;
+    const monte = 2 ** (Math.min(Math.max(combo - 1, 0), 4) * 2 / 12);
     switch (s) {
       case 'clic': this.ton(f('E5'), 0.06, { type: 'triangle', vol: 0.18 }); break;
       case 'pose': this.ton(f('G4'), 0.08, { type: 'triangle', vol: 0.25, glisse: 1.5 }); this.bruit(0.05, { freq: 3000, vol: 0.08 }); break;
@@ -108,9 +110,9 @@ export class Audio {
       case 'brule': this.ton(f('C3'), 0.4, { type: 'sawtooth', vol: 0.12, glisse: 0.6 }); this.bruit(0.4, { freq: 800, vol: 0.12 }); break;
       case 'servi': this.ton(f('C5'), 0.1, { type: 'triangle', vol: 0.25 }); this.ton(f('G5'), 0.16, { type: 'triangle', vol: 0.22, delai: 0.06 }); break;
       case 'piece':
-        this.ton(f('B5'), 0.08, { type: 'square', vol: 0.09 });
-        this.ton(f('E6'), 0.3, { type: 'square', vol: 0.08, delai: 0.07 });
-        this.ton(4186, 0.5, { type: 'sine', vol: 0.06, delai: 0.07 });
+        this.ton(f('B5') * monte, 0.08, { type: 'square', vol: 0.09 });
+        this.ton(f('E6') * monte, 0.3, { type: 'square', vol: 0.08, delai: 0.07 });
+        this.ton(4186 * monte, 0.5, { type: 'sine', vol: 0.06, delai: 0.07 });
         break;
       case 'colere': this.ton(f('A2'), 0.35, { type: 'sawtooth', vol: 0.16, glisse: 0.7 }); this.ton(f('D#3'), 0.35, { type: 'sawtooth', vol: 0.1, glisse: 0.7 }); break;
       case 'erreur': this.ton(f('D3'), 0.12, { type: 'square', vol: 0.08 }); break;

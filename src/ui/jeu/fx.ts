@@ -40,8 +40,8 @@ export class Effets {
     }
   }
 
-  fumee(x: number, y: number): void {
-    for (let i = 0; i < 4; i++) {
+  fumee(x: number, y: number, n = 4): void {
+    for (let i = 0; i < n; i++) {
       const el = h('i', { class: 'fx-fumee' });
       el.style.animationDelay = `${i * 120}ms`;
       el.style.setProperty('--dx', `${(Math.random() - 0.5) * 40}px`);
@@ -61,6 +61,25 @@ export class Effets {
       this.couche.append(el);
       window.setTimeout(() => el.remove(), 1250);
     }, delai);
+  }
+
+  /**
+   * Fait voler une copie d'un élément (plat, boisson) de sa boîte de départ vers un point,
+   * en arc, puis la fait disparaître. La copie est figée : l'original peut changer aussitôt.
+   */
+  envol(modele: HTMLElement, de: { x: number; y: number; l: number; h: number }, vers: { x: number; y: number }): void {
+    const copie = modele.cloneNode(true) as HTMLElement;
+    const el = h('div', { class: 'fx-envol' }, copie);
+    el.style.width = `${de.l}px`;
+    el.style.height = `${de.h}px`;
+    el.style.setProperty('--dx', `${vers.x - de.x}px`);
+    el.style.setProperty('--dy', `${vers.y - de.y}px`);
+    this.poser(el, de.x, de.y, 520);
+  }
+
+  /** Lance une fonction plus tard (synchronisée avec une animation). */
+  plusTard(ms: number, fn: () => void): void {
+    window.setTimeout(fn, ms);
   }
 
   secouer(el: HTMLElement, classe = 'secoue'): void {

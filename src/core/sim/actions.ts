@@ -131,19 +131,19 @@ export function toucherEmplacement(p: Partie, posteId: string, index: number): b
     return true;
   }
   if (role === 'accompagnement') {
-    if (!servirAccompagnement(p, produit)) return erreur(p, cible);
+    if (!servirAccompagnement(p, produit, cible)) return erreur(p, cible);
     vider();
     return true;
   }
   return erreur(p, cible);
 }
 
-function servirAccompagnement(p: Partie, produit: ItemId): boolean {
+function servirAccompagnement(p: Partie, produit: ItemId, depuis: string): boolean {
   for (const { siege, client } of clientsEnAttente(p)) {
     const i = client.commande.accompagnements.findIndex((x, k) => x === produit && !client.commande.accServis[k]);
     if (i >= 0) {
       client.commande.accServis[i] = true;
-      servir(p, siege, client, produit);
+      servir(p, siege, client, produit, depuis);
       return true;
     }
   }
@@ -161,7 +161,7 @@ export function toucherAssiette(p: Partie, index: number): boolean {
         a.base = null;
         a.garnitures = [];
         if (p.selection === index) p.selection = null;
-        servir(p, siege, client, client.commande.plat);
+        servir(p, siege, client, client.commande.plat, `assiette:${index}`);
         return true;
       }
     }
@@ -192,9 +192,9 @@ export function declencherCoupDeFeu(p: Partie): boolean {
   return true;
 }
 
-function servir(p: Partie, siege: number, client: ClientEtat, quoi: ItemId): void {
+function servir(p: Partie, siege: number, client: ClientEtat, quoi: ItemId, depuis: string): void {
   client.patience = Math.min(client.patienceMax, client.patience + client.patienceMax * BONUS_PATIENCE);
-  p.evenements.push({ type: 'servi', siege, item: quoi });
+  p.evenements.push({ type: 'servi', siege, item: quoi, depuis });
   if (commandeComplete(client)) payer(p, siege, client);
 }
 

@@ -145,6 +145,22 @@ export class VueJeu {
     return { x: (r.left + r.width / 2 - s.left) / echelle, y: (r.top + r.height / 2 - s.top) / echelle };
   }
 
+  /** Centre et taille (coordonnées de scène) d'un élément. */
+  boite(el: Element): { x: number; y: number; l: number; h: number } {
+    const r = el.getBoundingClientRect();
+    const s = this.el.getBoundingClientRect();
+    const echelle = s.width / 720 || 1;
+    return { x: (r.left + r.width / 2 - s.left) / echelle, y: (r.top + r.height / 2 - s.top) / echelle, l: r.width / echelle, h: r.height / echelle };
+  }
+
+  get flammeEl(): HTMLElement {
+    return this.flamme;
+  }
+
+  coeur(i: number): HTMLElement | undefined {
+    return this.coeurs[i];
+  }
+
   element(selecteur: string): HTMLElement | null {
     return this.el.querySelector<HTMLElement>(selecteur);
   }

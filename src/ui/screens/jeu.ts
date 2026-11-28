@@ -4,7 +4,7 @@ import { niveau as niveauDef } from '../../core/content/niveaux';
 import { prochaineAction } from '../../core/bot/bot';
 import type { Action } from '../../core/sim/actions';
 import { appliquer } from '../../core/sim/actions';
-import type { Evenement, Partie } from '../../core/sim/etat';
+import type { Partie } from '../../core/sim/etat';
 import { consommerEvenements, creerPartie } from '../../core/sim/etat';
 import { platDef } from '../../core/sim/regles';
 import { bilan } from '../../core/sim/score';
@@ -12,8 +12,9 @@ import { avancer } from '../../core/sim/tick';
 import { enregistrerBilan } from '../../core/save/progression';
 import type { App, Ecran, Route } from '../app';
 import { audio } from '../audio';
-import { auToucher, bouton, h, vibrer } from '../dom';
+import { auToucher, bouton, h } from '../dom';
 import { Effets } from '../jeu/fx';
+import { creerRetours } from '../jeu/retours';
 import { Tutoriel } from '../jeu/tutoriel';
 import { VueJeu } from '../jeu/vue';
 import { ouvrirModale } from '../modale';
@@ -76,62 +77,7 @@ export function ecranJeu(app: App, route: Route): Ecran {
   if (feu) auToucher(feu, () => jouer({ type: 'coupDeFeu' }));
   vue.boutonPause.addEventListener('click', () => pause());
 
-  const surEvenement = (e: Evenement): void => {
-    const vib = app.sauvegarde.reglages.vibrations;
-    switch (e.type) {
-      case 'pose': audio.jouer(e.cible.startsWith('poste:grill') || e.cible.startsWith('poste:barbecue') ? 'grille' : 'pose'); break;
-      case 'cuit': {
-        audio.jouer('cuit');
-        const el = vue.element(`[data-emplacement="${e.poste}:${e.index}"]`);
-        if (el) { const c = vue.centre(el); fx.etincelles(c.x, c.y, '#FFE27A', 8); }
-        break;
-      }
-      case 'brule': {
-        audio.jouer('brule');
-        const el = vue.element(`[data-emplacement="${e.poste}:${e.index}"]`);
-        if (el) { const c = vue.centre(el); fx.fumee(c.x, c.y - 20); fx.texte(c.x, c.y - 40, 'Brûlé !', 'rate'); }
-        break;
-      }
-      case 'servi': {
-        audio.jouer('servi');
-        const s = vue.siege(e.siege);
-        if (s) fx.secouer(s, 'servi-anim');
-        break;
-      }
-      case 'paye': {
-        audio.jouer('piece');
-        const s = vue.siege(e.siege);
-        if (s) {
-          const c = vue.centre(s);
-          fx.texte(c.x, c.y - 120, `+${e.prix + e.pourboire}`, 'gain');
-          if (e.pourboire > 0) fx.texte(c.x, c.y - 80, `pourboire +${e.pourboire}`, 'pourboire');
-          fx.pieces({ x: c.x, y: c.y - 60 }, vue.centre(vue.hudPieces), Math.min(8, 2 + Math.round(e.pourboire / 3)));
-        }
-        if (e.combo >= 2) fx.banniere(`COMBO ×${e.combo}`, 'combo');
-        if (vib) vibrer(15);
-        break;
-      }
-      case 'colere': {
-        audio.jouer('colere');
-        const s = vue.siege(e.siege);
-        if (s) { const c = vue.centre(s); fx.texte(c.x, c.y - 100, 'Grrr !', 'rate'); }
-        fx.secouer(vue.el, 'tremble');
-        if (vib) vibrer([40, 40, 60]);
-        break;
-      }
-      case 'erreur': {
-        audio.jouer('erreur');
-        const el = vue.element(e.cible.startsWith('poste:') ? `[data-poste="${e.cible.slice(6)}"]` : e.cible.startsWith('emplacement:') ? `[data-emplacement="${e.cible.slice(12)}"]` : e.cible.startsWith('src_') ? `[data-source="${e.cible}"]` : `[data-${e.cible.toLowerCase()}]`);
-        if (el) fx.secouer(el);
-        break;
-      }
-      case 'poubelle': audio.jouer('poubelle'); break;
-      case 'flammePleine': audio.jouer('flamme'); fx.banniere('La flamme est prête !', 'flamme'); break;
-      case 'coupDeFeu': audio.jouer('coupDeFeu'); fx.banniere('COUP DE FEU !', 'feu'); if (vib) vibrer(80); break;
-      case 'arrivee': audio.jouer('arrivee'); break;
-      case 'fin': terminer(); break;
-    }
-  };
+  const surEvenement = creerRetours({ partie: p, vue, fx, vibrations: () => app.sauvegarde.reglages.vibrations, terminer: () => terminer() });
 
   let premiereImage = true;
   const boucle = (t: number): void => {
