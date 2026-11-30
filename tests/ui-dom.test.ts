@@ -127,7 +127,7 @@ describe('vue de la cuisine', () => {
       expect(vue.hudPieces.textContent).toBe(String(p.pieces));
       expect(vue.el.querySelectorAll('.coeur.perdu')).toHaveLength(3 - p.coeurs);
       expect(vue.el.querySelectorAll('.siege:not(.vide)')).toHaveLength(0);
-    });
+    }, 30_000); // partie complète (des milliers d'images rendues dans jsdom) : 1 à 5 s selon la charge de la machine
   }
 
   it('n’affiche que les postes et les sources utiles au niveau', () => {
