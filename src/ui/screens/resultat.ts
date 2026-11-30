@@ -35,8 +35,8 @@ export function ecranResultat(app: App, route: Route): Ecran {
         bouton('Rejouer', 'btn-creme', () => app.aller({ ecran: 'jeu', niveau: b.niveauId }), { 'data-rejouer': '' }),
         bouton('Boutique', 'btn-moutarde', () => app.aller({ ecran: 'boutique', lieu: def.venue }), { 'data-boutique': '' }),
         suivantOuvert
-          ? bouton('Suivant', 'btn-vert', () => app.aller({ ecran: 'jeu', niveau: suivant.id }), { 'data-suivant': '' })
-          : bouton('Carte', 'btn-vert', () => app.aller({ ecran: 'carte', focus: suivant?.id ?? b.niveauId }), { 'data-carte': '' })),
+          ? bouton('Suivant', 'btn-vert', () => app.aller({ ecran: 'jeu', niveau: suivant.id }), { 'data-suivant': '', 'data-focus-initial': '' })
+          : bouton('Carte', 'btn-vert', () => app.aller({ ecran: 'carte', focus: suivant?.id ?? b.niveauId }), { 'data-carte': '', 'data-focus-initial': '' })),
     ),
   );
 

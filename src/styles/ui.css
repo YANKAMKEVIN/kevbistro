@@ -32,7 +32,11 @@
   transform: rotate(-12deg);
 }
 .btn:active { transform: translateY(6px); box-shadow: inset 0 -4px 0 var(--ombre), 0 2px 0 var(--encre); }
-.btn:focus-visible { outline: 5px solid var(--moutarde); outline-offset: 5px; }
+/* Focus clavier visible partout, dans la couleur des boutons (double anneau : lisible sur fond clair ou sombre). */
+.btn:focus-visible, .btn-rond:focus-visible, .etape:focus-visible, .interrupteur:focus-visible, .onglet:focus-visible,
+[role='button']:focus-visible { outline: 5px solid var(--moutarde); outline-offset: 5px; box-shadow: 0 0 0 14px rgba(35, 50, 79, 0.55); }
+.btn:focus-visible { box-shadow: inset 0 -7px 0 var(--ombre), 0 8px 0 var(--encre), 0 0 0 14px rgba(35, 50, 79, 0.55); }
+.emp:focus-visible, .assiette:focus-visible { border-radius: 50%; }
 .btn img { width: 40px; height: 40px; object-fit: contain; }
 .btn-rouge { --fond: var(--tomate); --ombre: var(--tomate-fonce); --texte-btn: #fff; text-shadow: 0 3px 0 var(--encre); }
 .btn-vert { --fond: var(--menthe); --ombre: var(--menthe-fonce); --texte-btn: #fff; text-shadow: 0 3px 0 var(--encre); }
