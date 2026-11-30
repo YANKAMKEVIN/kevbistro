@@ -20,6 +20,10 @@ export function ecranTitre(app: App): Ecran {
     if (nouveau) app.aller({ ecran: 'jeu', niveau: 'toit-1' });
     else app.aller({ ecran: 'carte', focus: niveauConseille(s) });
   };
+  const boutonReglages = bouton('Réglages', `btn-creme petit${app.misDeCote ? ' alerte' : ''}`, () => app.aller({ ecran: 'reglages', retour: { ecran: 'titre' } }),
+    app.misDeCote ? { 'aria-label': 'Réglages : une sauvegarde a été mise de côté', 'data-alerte-recup': '' } : {});
+  // Pastille « ! » : un vrai élément (le ::before du bouton sert à agrandir sa zone de toucher).
+  if (app.misDeCote) boutonReglages.append(h('i', { class: 'badge-alerte', 'aria-hidden': 'true', text: '!' }));
   const el = h('div', { class: 'ecran-titre' },
     h('img', { class: 'titre-illustration', src: url('titre'), alt: 'Le chef Kev fait sauter un burger dans une gerbe de flammes' }),
     h('div', { class: 'titre-degrade' }),
@@ -30,8 +34,7 @@ export function ecranTitre(app: App): Ecran {
         h('span', {}, h('img', { src: url('etoile'), alt: '' }), String(etoilesTotales(s))),
         h('span', {}, h('img', { src: url('piece'), alt: '' }), String(s.pieces))),
       h('div', { class: 'titre-bas' },
-        bouton('Réglages', `btn-creme petit${app.misDeCote ? ' alerte' : ''}`, () => app.aller({ ecran: 'reglages', retour: { ecran: 'titre' } }),
-          app.misDeCote ? { 'aria-label': 'Réglages : une sauvegarde a été mise de côté', 'data-alerte-recup': '' } : {}),
+        boutonReglages,
         nouveau ? null : bouton('Boutique', 'btn-creme petit', () => app.aller({ ecran: 'boutique' })))),
     h('p', { class: 'credits', text: 'Un jeu original Kevin Creations' }),
   );

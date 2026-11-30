@@ -93,7 +93,7 @@
 .ecran-boutique .barre-haut { position: relative; background: none; }
 .boutique-intro { margin: 0 40px 20px; color: var(--creme); font: 700 24px var(--texte); opacity: 0.85; }
 .onglets { display: flex; gap: 10px; padding: 0 28px; }
-.onglet { flex: 1; min-height: 72px; border: 5px solid var(--encre); border-bottom: none; border-radius: 22px 22px 0 0; background: #e9dcc4; font: 400 25px/1 var(--titre); cursor: pointer; padding: 6px; }
+.onglet { position: relative; flex: 1; min-height: 72px; border: 5px solid var(--encre); border-bottom: none; border-radius: 22px 22px 0 0; background: #e9dcc4; font: 400 25px/1 var(--titre); cursor: pointer; padding: 6px; }
 .onglet.actif { background: var(--papier); box-shadow: inset 0 10px 0 var(--couleur); }
 .onglet:disabled { opacity: 0.45; cursor: default; }
 .boutique-liste { flex: 1; margin: 0 28px; padding: 22px 20px; border: 5px solid var(--encre); border-radius: 0 0 30px 30px; background: var(--papier); display: flex; flex-direction: column; gap: 16px; overflow-y: auto; }
@@ -141,4 +141,4 @@
 .recup-message:empty { display: none; }
 .recup.transfert { background: #fffaf0; }
 .recup.transfert h3 { color: var(--nuit); }
-.btn.alerte::before { content: '!'; position: absolute; top: -14px; right: -14px; width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--encre); background: var(--tomate); color: #fff; font: 400 24px/28px var(--titre); text-align: center; }
+.btn .badge-alerte { position: absolute; font-style: normal; top: -14px; right: -14px; width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--encre); background: var(--tomate); color: #fff; font: 400 24px/28px var(--titre); text-align: center; }
