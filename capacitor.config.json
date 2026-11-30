@@ -1,0 +1,15 @@
+{
+  "appId": "dev.kevin.kevbistro",
+  "appName": "Kevbistro",
+  "webDir": "dist",
+  "backgroundColor": "#151f33",
+  "loggingBehavior": "debug",
+  "android": {
+    "backgroundColor": "#151f33",
+    "allowMixedContent": false,
+    "captureInput": false
+  },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "disable", "hidden": true }
+  }
+}

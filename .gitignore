@@ -1,3 +1,4 @@
+e2e/out
 node_modules
 dist
 test-results
@@ -5,3 +6,8 @@ playwright-report
 *.log
 .DS_Store
 rapport-perf
+
+# Clés de signature Android : jamais dans le dépôt (secrets GitHub, voir mobile/creer-cle.sh)
+*.keystore
+*.jks
+apk/

@@ -1,0 +1,8 @@
+{
+  "$comment": "Kit mobile : source de l'icône = l'illustration de l'écran titre (public/img/titre.webp), recadrée sur le chef Kev, sa poêle en flammes et le burger qui saute. appId et nom : capacitor.config.json.",
+  "icon": {
+    "background": "public/img/titre.webp",
+    "backgroundCrop": { "left": 120, "top": 560, "width": 720, "height": 720 },
+    "color": "#151f33"
+  }
+}

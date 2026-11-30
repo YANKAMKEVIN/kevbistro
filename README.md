@@ -15,6 +15,16 @@ npm run dev        # http://localhost:5173
 
 Paramètres d'URL utiles : `?niveau=gare-3` (lancer un service), `?vitesse=4` (accélérer le temps), `?demo` (le bot joue tout seul).
 
+## Appli Android
+
+APK installable (Capacitor), plein écran et en portrait, icône et écran de démarrage tirés de l’illustration du titre (le chef Kev, sa poêle en flammes et le burger qui saute). L’APK se télécharge depuis le téléphone : <https://github.com/yankamkevin/kevbistro/releases/latest/download/kevbistro.apk> (l’ouvrir, puis autoriser l’installation).
+
+- Bouton retour, comme Échap : en service il met en pause (dans la pause, il reprend), sur la carte, la boutique ou les réglages il suit le bouton Retour ; au titre, il quitte l’appli. La présentation d’un service reste ouverte (on lit les recettes avant « C’est parti ! »).
+- Quand l’appli passe derrière, le son se coupe et le service attend en pause au retour.
+- Tout est embarqué, polices comprises : l’appli marche hors ligne.
+
+La CI (`.github/workflows/android.yml`) construit l’APK, le fait jouer au doigt sur un émulateur Android (`e2e/android.mjs` : réglages, premier service, clients servis au doigt, pause, arrière-plan, portrait imposé) puis le publie dans les Releases à chaque fusion. Signature : secrets `ANDROID_KEYSTORE_BASE64` et `ANDROID_KEYSTORE_PASSWORD`, créés par `bash mobile/creer-cle.sh`.
+
 ## Comment ça se joue
 
 - Touche une **cagette** : l'ingrédient part au bon endroit (le steak cru sur le grill, le pain sur une assiette, le cheddar sur le burger en cours).
