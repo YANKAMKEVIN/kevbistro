@@ -5,6 +5,8 @@ const port = Number(process.env['PORT_E2E'] ?? 4173);
 
 export default defineConfig({
   testDir: 'e2e',
+  // Vérifie que la page servie est bien Kevbistro avant de lancer les tests.
+  globalSetup: './e2e/verif-serveur.ts',
   timeout: 600_000,
   expect: { timeout: 15_000 },
   fullyParallel: false,

@@ -92,16 +92,18 @@ test('menu pause : reprendre, recommencer, quitter', async ({ page }) => {
 
   await actif(page).locator('.hud .pause').click({ force: true });
   await expect(actif(page).locator('.menu-pause')).toBeVisible();
-  await menu(page).getByRole('button', { name: 'Reprendre' }).click({ force: true });
+  // Clics sans force dans la fenêtre : Playwright attend la fin de son animation d'ouverture (sinon,
+  // sur une machine chargée, le clic visait la position d'avant et tombait entre deux boutons).
+  await menu(page).getByRole('button', { name: 'Reprendre' }).click();
   await expect(menu(page).locator('.menu-pause')).toHaveCount(0);
 
   await actif(page).locator('.hud .pause').click({ force: true });
-  await menu(page).getByRole('button', { name: 'Recommencer' }).click({ force: true });
+  await menu(page).getByRole('button', { name: 'Recommencer' }).click();
   await expect(actif(page).locator('.intro-niveau')).toBeVisible();
   await actif(page).locator('[data-commencer]').click({ force: true });
 
   await actif(page).locator('.hud .pause').click({ force: true });
-  await menu(page).getByRole('button', { name: 'Quitter le service' }).click({ force: true });
+  await menu(page).getByRole('button', { name: 'Quitter le service' }).click();
   await expect.poll(() => ecran(page)).toBe('carte');
   // Quitter ne compte pas comme une partie jouée.
   const s = (await page.evaluate(() => window.__kevbistro.sauvegarde())) as unknown as Sauvegarde;
