@@ -1,4 +1,5 @@
 import { h } from './dom';
+import { enModeClavier } from './modeClavier';
 
 export interface OptionsModale {
   /** Appelée sur Échap (par exemple « Reprendre » pour la pause). Sans elle, Échap ne fait rien. */
@@ -22,7 +23,7 @@ export function focalisables(racine: HTMLElement): HTMLElement[] {
 
 /**
  * Fenêtre modale « carte de menu » posée sur l'écran courant.
- * Accessible : rôle dialog, focus placé sur le premier bouton, Tab qui tourne dans la fenêtre
+ * Accessible : rôle dialog, focus placé sur le premier bouton (au clavier), Tab qui tourne dans la fenêtre
  * (la cuisine derrière n'est plus atteignable), Échap selon `options.echap`, et focus rendu
  * à l'élément d'origine à la fermeture.
  */
@@ -71,7 +72,8 @@ export function ouvrirModale(parent: HTMLElement, contenu: HTMLElement, classe =
   requestAnimationFrame(() => {
     el.classList.add('ouverte');
     // Le parent n'est parfois attaché au document qu'après l'ouverture (écran en construction).
-    if (ouverte) focalisables(boite)[0]?.focus({ preventScroll: true });
+    // Au doigt, pas de focus imposé (pas d'anneau) ; le premier Tab entre de toute façon dans la fenêtre.
+    if (ouverte && enModeClavier()) focalisables(boite)[0]?.focus({ preventScroll: true });
   });
   return {
     el,

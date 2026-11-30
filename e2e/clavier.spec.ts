@@ -2,8 +2,8 @@ import { devices, expect, test, type Page } from '@playwright/test';
 import { actif, avancee, ecran, ouvrirAvec, surveillerErreurs } from './aides';
 
 // Ordinateur avec clavier (sans écran tactile) : tout le jeu doit se piloter sans souris.
-const { defaultBrowserType: _ignore, ...bureau } = devices['Desktop Chrome'];
-test.use({ ...bureau, viewport: { width: 1280, height: 800 } });
+const bureau = devices['Desktop Chrome'];
+test.use({ userAgent: bureau.userAgent, viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false });
 
 /** Description courte de l'élément qui a le focus clavier. */
 const focus = (page: Page): Promise<string> => page.evaluate(() => {
@@ -19,6 +19,10 @@ const pauseOuverte = (page: Page) => actif(page).locator('.voile:not(.fermee) .m
 test('au clavier seul : du titre au service, pause par Échap ou P, quitter, retour', async ({ page }) => {
   const erreurs = surveillerErreurs(page);
   await ouvrirAvec(page, avancee());
+  await expect(page.locator('[data-jouer]')).toBeVisible();
+  // Au chargement, aucun anneau imposé ; le premier Tab va sur le bouton principal.
+  expect(await focus(page)).toBe('body');
+  await page.keyboard.press('Tab');
   await expect(page.locator('[data-jouer]')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect.poll(() => ecran(page)).toBe('carte');
@@ -77,6 +81,8 @@ test('au clavier seul : du titre au service, pause par Échap ou P, quitter, ret
 
 test('pause au clavier : le temps est vraiment gelé, et Échap maintenu ne fait pas clignoter le menu', async ({ page }) => {
   await ouvrirAvec(page, avancee(), '/?niveau=toit-2&vitesse=4');
+  await expect(actif(page).locator('[data-commencer]')).toBeVisible();
+  await page.keyboard.press('Tab'); // la fiche s'est ouverte sans clavier : le premier Tab y entre
   await expect(actif(page).locator('[data-commencer]')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect.poll(() => page.evaluate(() => window.__kevbistro.enCours())).toBe(true);
@@ -101,6 +107,8 @@ test('un service entier joué au clavier (focus + Entrée sur chaque poste), jus
   test.slow();
   const erreurs = surveillerErreurs(page);
   await ouvrirAvec(page, avancee(), '/?niveau=toit-1&vitesse=3');
+  await expect(actif(page).locator('[data-commencer]')).toBeVisible();
+  await page.keyboard.press('Tab');
   await expect(actif(page).locator('[data-commencer]')).toBeFocused();
   await page.keyboard.press('Enter');
   const debut = Date.now();
@@ -128,6 +136,8 @@ test('un service entier joué au clavier (focus + Entrée sur chaque poste), jus
 
 test('focus visible : un anneau net sur les postes de cuisine et les boutons ronds', async ({ page }) => {
   await ouvrirAvec(page, avancee(), '/?niveau=toit-2');
+  await expect(actif(page).locator('[data-commencer]')).toBeVisible();
+  await page.keyboard.press('Tab');
   await expect(actif(page).locator('[data-commencer]')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect.poll(() => page.evaluate(() => window.__kevbistro.enCours())).toBe(true);
@@ -154,4 +164,18 @@ test('réglages au clavier : interrupteurs à la barre d’espace, Échap pour r
   await page.keyboard.press('Escape');
   await expect.poll(() => ecran(page)).toBe('titre');
   expect((await page.evaluate(() => window.__kevbistro.sauvegarde() as unknown as { reglages: { musique: boolean } })).reglages.musique).toBe(false);
+});
+
+test('au doigt : aucun anneau de focus imposé au chargement ni à l’ouverture d’une fenêtre', async ({ page }) => {
+  await ouvrirAvec(page, avancee(), '/?niveau=toit-2');
+  await expect(actif(page).locator('[data-commencer]')).toBeVisible();
+  await page.waitForTimeout(300);
+  expect(await focus(page)).toBe('body');
+  await actif(page).locator('[data-commencer]').click();
+  await expect.poll(() => page.evaluate(() => window.__kevbistro.enCours())).toBe(true);
+  await actif(page).locator('.btn-rond.pause').click();
+  await expect(pauseOuverte(page)).toBeVisible();
+  await page.waitForTimeout(300);
+  const anneau = await page.evaluate(() => !!document.querySelector(':focus-visible'));
+  expect(anneau).toBe(false);
 });

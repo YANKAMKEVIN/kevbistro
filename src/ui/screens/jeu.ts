@@ -18,6 +18,7 @@ import { creerRetours } from '../jeu/retours';
 import { Tutoriel } from '../jeu/tutoriel';
 import { VueJeu } from '../jeu/vue';
 import { modaleOuverte, ouvrirModale } from '../modale';
+import { enModeClavier } from '../modeClavier';
 import { composerPlat, imageObjet } from '../plat';
 
 const PAS = 1 / 60;
@@ -164,7 +165,7 @@ export function ecranJeu(app: App, route: Route): Ecran {
       intro.fermer();
       demarrer();
       // Au clavier, la main se pose sur la première cagette (le tutoriel commence par là).
-      vue.element('[data-source]')?.focus({ preventScroll: true });
+      if (enModeClavier()) vue.element('[data-source]')?.focus({ preventScroll: true });
     }, { 'data-commencer': '' }),
   ), 'intro');
 

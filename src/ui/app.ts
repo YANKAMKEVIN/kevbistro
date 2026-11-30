@@ -5,6 +5,7 @@ import type { Bilan } from '../core/sim/score';
 import { audio } from './audio';
 import { h } from './dom';
 import { focalisables, modaleOuverte } from './modale';
+import { enModeClavier, suivreModeClavier } from './modeClavier';
 
 /** Dimensions logiques de la scène (portrait), mise à l'échelle sur tout écran. */
 export const LARGEUR = 720;
@@ -46,6 +47,7 @@ export class App {
     this.ajuster();
     window.addEventListener('resize', () => this.ajuster());
     document.addEventListener('visibilitychange', () => audio.suspendre(document.hidden));
+    suivreModeClavier();
     // Échap sur un écran de menu : même effet que son bouton Retour (s'il en a un).
     document.addEventListener('keydown', (ev) => {
       if (ev.key !== 'Escape' || ev.repeat || ev.defaultPrevented || modaleOuverte()) return;
@@ -86,8 +88,14 @@ export class App {
   /**
    * Place le focus clavier sur le nouvel écran : la fenêtre ouverte s'il y en a une, sinon l'élément
    * marqué `data-focus-initial`, sinon le premier bouton. Sans cela, il restait sur l'ancien écran.
+   * Seulement en mode clavier (voir modeClavier.ts).
    */
   private focaliser(el: HTMLElement): void {
+    if (!enModeClavier()) {
+      // Au doigt : pas d'anneau de focus imposé, mais rien ne doit rester focalisé sur l'ancien écran.
+      if (document.activeElement instanceof HTMLElement && !el.contains(document.activeElement)) document.activeElement.blur();
+      return;
+    }
     const fenetre = el.querySelector<HTMLElement>('[role="dialog"]');
     const cible = (fenetre ? focalisables(fenetre)[0] : null)
       ?? el.querySelector<HTMLElement>('[data-focus-initial]:not([disabled])')

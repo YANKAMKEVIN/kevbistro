@@ -1,15 +1,22 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ecrire, sauvegardeNeuve, stockageMemoire } from '../src/core/save/sauvegarde';
 import type { Sauvegarde } from '../src/core/save/sauvegarde';
 import { bouton, h } from '../src/ui/dom';
 import { App } from '../src/ui/app';
 import { modaleOuverte, ouvrirModale } from '../src/ui/modale';
+import { enModeClavier, suivreModeClavier } from '../src/ui/modeClavier';
 import { ecranTitre } from '../src/ui/screens/titre';
 import { ecranCarte } from '../src/ui/screens/carte';
 import { ecranBoutique } from '../src/ui/screens/boutique';
 import { ecranReglages } from '../src/ui/screens/reglages';
 import { ecranResultat } from '../src/ui/screens/resultat';
+
+// Ces tests simulent un joueur au clavier : une touche quelconque active le mode clavier.
+beforeEach(() => {
+  suivreModeClavier();
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Shift', bubbles: true }));
+});
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -186,6 +193,35 @@ describe('Fenêtre modale : touche maintenue', () => {
     expect(echap).not.toHaveBeenCalled();
     touche('Escape');
     expect(echap).toHaveBeenCalledTimes(1);
+    m.fermer();
+  });
+});
+
+describe('Au doigt : pas de focus imposé', () => {
+  it('le mode bascule au premier toucher et revient à la première touche du clavier', () => {
+    expect(enModeClavier()).toBe(true);
+    document.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(enModeClavier()).toBe(false);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Control', ctrlKey: true, bubbles: true }));
+    expect(enModeClavier()).toBe(false); // un raccourci (Ctrl+…) ne compte pas
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+    expect(enModeClavier()).toBe(true);
+  });
+
+  it('nouvel écran ou fenêtre après un toucher : aucun bouton ne prend le focus, l’ancien le perd', async () => {
+    const a = demarrer(avancee());
+    a.aller({ ecran: 'titre' });
+    expect(document.activeElement?.hasAttribute('data-jouer')).toBe(true);
+    document.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    a.aller({ ecran: 'carte', focus: 'toit-3' });
+    expect(document.activeElement).toBe(document.body);
+    const m = ouvrirModale(a.scene, h('div', {}, bouton('A', 'x', () => {})));
+    await image();
+    expect(document.activeElement).toBe(document.body);
+    // Le premier Tab entre quand même dans la fenêtre.
+    const ev = touche('Tab');
+    expect(ev.defaultPrevented).toBe(true);
+    expect(document.activeElement?.textContent).toBe('A');
     m.fermer();
   });
 });
