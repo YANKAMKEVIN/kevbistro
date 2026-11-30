@@ -40,6 +40,8 @@ button { font: inherit; color: inherit; }
   position: fixed;
   inset: 0;
   overflow: hidden;
+  /* encoche et barre d'accueil des iPhone : la scène tient dans la zone utile (src/ui/zone.ts) */
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
   background:
     radial-gradient(ellipse at 50% 40%, rgba(245, 184, 46, 0.16), transparent 60%),
     repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0 18px, transparent 18px 36px),
@@ -48,8 +50,9 @@ button { font: inherit; color: inherit; }
 
 .scene {
   position: absolute;
-  left: 50%;
-  top: 50%;
+  /* centre de la zone utile (le padding de .cadre ne déplace pas un enfant positionné) */
+  left: calc(50% + (env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) / 2);
+  top: calc(50% + (env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / 2);
   width: 720px;
   height: 1400px;
   transform: translate(-50%, -50%) scale(var(--echelle, 0.5));

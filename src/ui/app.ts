@@ -4,6 +4,7 @@ import { mettreDeCote } from '../core/save/recuperation';
 import type { Bilan } from '../core/sim/score';
 import { audio } from './audio';
 import { h } from './dom';
+import { zoneUtile } from './zone';
 import { focalisables, modaleOuverte } from './modale';
 import { enModeClavier, suivreModeClavier } from './modeClavier';
 
@@ -29,6 +30,8 @@ export type FabriqueEcran = (app: App, route: Route) => Ecran;
 export class App {
   sauvegarde: Sauvegarde;
   readonly scene: HTMLElement;
+  /** Cadre plein écran ; porte les marges de l'encoche en padding. */
+  readonly cadre: HTMLElement;
   private courant: Ecran | null = null;
   readonly vitesse: number;
   readonly routeur: Partial<Record<Route['ecran'], FabriqueEcran>> = {};
@@ -43,7 +46,8 @@ export class App {
     const params = new URLSearchParams(location.search);
     this.vitesse = Math.min(16, Math.max(0.25, Number(params.get('vitesse') ?? 1) || 1));
     this.scene = h('div', { class: 'scene', id: 'scene' });
-    racine.append(h('div', { class: 'cadre' }, this.scene));
+    this.cadre = h('div', { class: 'cadre' }, this.scene);
+    racine.append(this.cadre);
     this.ajuster();
     window.addEventListener('resize', () => this.ajuster());
     document.addEventListener('visibilitychange', () => audio.suspendre(document.hidden));
@@ -61,8 +65,8 @@ export class App {
 
   /** Met la scène à l'échelle de la fenêtre (letterbox, aucune barre de défilement). */
   ajuster(): void {
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
+    // Zone utile : la fenêtre moins l'encoche et la barre d'accueil des iPhone (env(safe-area-inset-*) sur .cadre).
+    const { largeur: vw, hauteur: vh } = zoneUtile(this.cadre);
     const echelle = Math.min(vw / LARGEUR, vh / HAUTEUR);
     this.scene.style.setProperty('--echelle', String(echelle));
     document.documentElement.style.setProperty('--echelle', String(echelle));
