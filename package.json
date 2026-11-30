@@ -1,7 +1,7 @@
 {
   "name": "kevbistro",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.1.1",
   "type": "module",
   "description": "Kevbistro : le coup de feu. Jeu original de gestion de restaurant en rush, mobile d'abord.",
   "scripts": {
