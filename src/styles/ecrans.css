@@ -139,4 +139,6 @@
 .recup p { margin: 0; font: 700 21px/1.3 var(--texte); }
 .recup-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .recup-message:empty { display: none; }
+.recup.transfert { background: #fffaf0; }
+.recup.transfert h3 { color: var(--nuit); }
 .btn.alerte::before { content: '!'; position: absolute; top: -14px; right: -14px; width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--encre); background: var(--tomate); color: #fff; font: 400 24px/28px var(--titre); text-align: center; }

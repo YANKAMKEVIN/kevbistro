@@ -4,6 +4,7 @@ import type { App, Ecran, Route } from '../app';
 import { audio } from '../audio';
 import { bouton, h } from '../dom';
 import { encartRecuperation } from './recuperation';
+import { encartTransfert } from './transfert';
 
 export function ecranReglages(app: App, route: Route): Ecran {
   const retour: Route = route.ecran === 'reglages' ? route.retour : { ecran: 'titre' };
@@ -28,6 +29,7 @@ export function ecranReglages(app: App, route: Route): Ecran {
       interrupteur('musique', 'Musique'),
       interrupteur('sons', 'Bruitages'),
       interrupteur('vibrations', 'Vibrations'),
+      encartTransfert(app, () => app.aller({ ecran: 'reglages', retour })),
       h('ul', { class: 'resultat-stats' },
         h('li', {}, h('span', { text: 'Clients servis' }), h('b', { text: String(st.clientsServis) })),
         h('li', {}, h('span', { text: 'Pièces gagnées' }), h('b', { text: String(st.piecesGagnees) })),
