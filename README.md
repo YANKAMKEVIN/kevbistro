@@ -57,7 +57,7 @@ Le moteur avance à pas fixe (1/60 s) et ne connaît que des **actions** (`sourc
 ```bash
 npm run typecheck  # TypeScript strict (noUncheckedIndexedAccess)
 npm run lint       # ESLint, fichiers limités à 400 lignes
-npm test           # Vitest : 278 tests (moteur, clients, recettes, économie, progression, sauvegarde et récupération, bot, audio sur faux Web Audio, interface jsdom)
+npm test           # Vitest : 314 tests (moteur, clients, recettes, économie, progression, sauvegarde, récupération et transfert, bot, audio sur faux Web Audio, interface et clavier jsdom)
 npm run bot        # le bot joue toute la campagne en headless, 5 graines par niveau, invariants vérifiés
 npm run e2e        # Playwright (Pixel 7) : campagne, tous les écrans, pause, onglet caché, stockage cassé,
                    # sauvegarde mise de côté, sons, tactile réel (CDP) et mesure de performance
@@ -68,6 +68,8 @@ La CI GitHub Actions (`.github/workflows/ci.yml`) bloque toute fusion si l'un de
 
 Le port du serveur e2e se règle avec `PORT_E2E` (4173 par défaut).
 
+- **Clavier** (`e2e/clavier.spec.ts`) : tout le jeu se pilote sans souris. Tab/Maj+Tab, Entrée ou Espace sur chaque poste de cuisine, **Échap ou P** pour la pause (Échap dans la pause : reprendre), Échap = Retour sur la carte, la boutique et les réglages. Les fenêtres (fiche du service, pause) gardent le focus (Tab ne part plus dans la cuisine derrière) et le rendent en se fermant ; le focus suit l'écran affiché. Au doigt, aucun anneau de focus n'est imposé (`src/ui/modeClavier.ts`). Un service entier est joué au clavier en CI.
+- **Cibles au doigt** (`e2e/cibles.spec.ts`) : chaque bouton offre au moins 44 px CSS touchables sur Pixel 7, mesuré par le test de visée du navigateur (zones agrandies sans changer le dessin).
 - **Tactile réel** (`e2e/tactile.spec.ts`) : un service complet, du titre au résultat, joué par de vrais événements tactiles (`Input.dispatchTouchEvent`) ; le navigateur fait lui-même le test de visée, donc une cible couverte par un voile ferait échouer le test. Vérifie aussi l'absence de zoom et de défilement, et le double toucher rapide.
 - **Sons** (`tests/audio.test.ts`, `e2e/audio.spec.ts`) : quels sons jouent, coupure respectée (zéro son), rien n'est programmé onglet caché et aucune rafale au retour.
 - **Performance** (`e2e/perf.spec.ts`) : 5 s au cœur du service le plus chargé (`gare-5`), bot actif ; images par seconde, temps JS par image (moyenne, p95), temps script + style + mise en page, croissance du DOM. Seuils larges anti-régression ; chiffres dans `rapport-perf/perf.json`, publiés en artefact et dans le résumé de la CI. Mesure locale : 60 images/s, 0,13 ms de JS par image en moyenne (p95 0,8 ms).
@@ -92,3 +94,5 @@ Le joueur en est averti (pastille sur le bouton Réglages) et, depuis les régla
 - la **restaurer** si son contenu se relit malgré une somme de contrôle fausse (la partie actuelle devient la copie de secours) ;
 - l'**exporter** dans un fichier `kevbistro-sauvegarde-AAAA-MM-JJ.json` (seul choix pour une sauvegarde d'une version future ou trop abîmée) ;
 - l'**oublier**, après confirmation.
+
+Encart **Ma partie** (`src/core/save/transfert.ts`) : **exporter** la partie actuelle dans un fichier, ou en **importer** une (changer d'appareil ou de navigateur, reprendre une sauvegarde exportée). Le fichier est entièrement relu et validé avant toute écriture ; l'import demande confirmation (étoiles et pièces du fichier affichées) et la partie actuelle devient la copie de secours. Fichier vide, trop gros (> 512 Ko), illisible ou d'une version plus récente : refusé avec un message, rien ne change.

@@ -54,7 +54,7 @@ export function ecranBoutique(app: App, route: Route): Ecran {
 
   const el = h('div', { class: 'ecran-boutique' },
     h('header', { class: 'barre-haut' },
-      h('button', { class: 'btn-rond retour', type: 'button', 'aria-label': 'Retour' }),
+      h('button', { class: 'btn-rond retour', type: 'button', 'aria-label': 'Retour', 'data-retour': '' }),
       h('h1', { text: 'Boutique' }),
       h('div', { class: 'pastille' }, h('img', { src: url('piece'), alt: '' }), solde)),
     h('p', { class: 'boutique-intro', text: 'Équipe tes cuisines : chaque amélioration reste acquise pour tous les services du lieu.' }),

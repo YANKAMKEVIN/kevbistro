@@ -4,6 +4,8 @@ import { mettreDeCote } from '../core/save/recuperation';
 import type { Bilan } from '../core/sim/score';
 import { audio } from './audio';
 import { h } from './dom';
+import { focalisables, modaleOuverte } from './modale';
+import { enModeClavier, suivreModeClavier } from './modeClavier';
 
 /** Dimensions logiques de la scène (portrait), mise à l'échelle sur tout écran. */
 export const LARGEUR = 720;
@@ -45,6 +47,16 @@ export class App {
     this.ajuster();
     window.addEventListener('resize', () => this.ajuster());
     document.addEventListener('visibilitychange', () => audio.suspendre(document.hidden));
+    suivreModeClavier();
+    // Échap sur un écran de menu : même effet que son bouton Retour (s'il en a un).
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Escape' || ev.repeat || ev.defaultPrevented || modaleOuverte()) return;
+      if (!this.scene.isConnected) return;
+      const retour = this.courant?.el.querySelector<HTMLElement>('[data-retour]');
+      if (!retour) return;
+      ev.preventDefault();
+      retour.click();
+    });
   }
 
   /** Met la scène à l'échelle de la fenêtre (letterbox, aucune barre de défilement). */
@@ -73,6 +85,24 @@ export class App {
     audio.musique = this.sauvegarde.reglages.musique;
   }
 
+  /**
+   * Place le focus clavier sur le nouvel écran : la fenêtre ouverte s'il y en a une, sinon l'élément
+   * marqué `data-focus-initial`, sinon le premier bouton. Sans cela, il restait sur l'ancien écran.
+   * Seulement en mode clavier (voir modeClavier.ts).
+   */
+  private focaliser(el: HTMLElement): void {
+    if (!enModeClavier()) {
+      // Au doigt : pas d'anneau de focus imposé, mais rien ne doit rester focalisé sur l'ancien écran.
+      if (document.activeElement instanceof HTMLElement && !el.contains(document.activeElement)) document.activeElement.blur();
+      return;
+    }
+    const fenetre = el.querySelector<HTMLElement>('[role="dialog"]');
+    const cible = (fenetre ? focalisables(fenetre)[0] : null)
+      ?? el.querySelector<HTMLElement>('[data-focus-initial]:not([disabled])')
+      ?? focalisables(el)[0];
+    cible?.focus({ preventScroll: true });
+  }
+
   aller(route: Route): void {
     const fabrique = this.routeur[route.ecran];
     if (!fabrique) throw new Error(`Écran inconnu : ${route.ecran}`);
@@ -84,8 +114,11 @@ export class App {
     this.scene.append(nouveau.el);
     this.courant = nouveau;
     requestAnimationFrame(() => nouveau.el.classList.remove('entree'));
+    this.focaliser(nouveau.el);
     if (ancien) {
       ancien.detruire?.();
+      // Pendant son fondu de sortie, l'ancien écran ne doit plus prendre ni focus ni clavier.
+      ancien.el.setAttribute('inert', '');
       ancien.el.classList.add('sortie');
       window.setTimeout(() => ancien.el.remove(), 260);
     }

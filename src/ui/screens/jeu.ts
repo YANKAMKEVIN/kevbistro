@@ -17,7 +17,8 @@ import { Effets } from '../jeu/fx';
 import { creerRetours } from '../jeu/retours';
 import { Tutoriel } from '../jeu/tutoriel';
 import { VueJeu } from '../jeu/vue';
-import { ouvrirModale } from '../modale';
+import { modaleOuverte, ouvrirModale } from '../modale';
+import { enModeClavier } from '../modeClavier';
 import { composerPlat, imageObjet } from '../plat';
 
 const PAS = 1 / 60;
@@ -116,13 +117,24 @@ export function ecranJeu(app: App, route: Route): Ecran {
     if (fini || !demarre) return;
     enPause = true;
     audio.jouer('clic');
+    const reprendre = (): void => { m.fermer(); enPause = false; };
     const m = ouvrirModale(vue.el, h('div', { class: 'menu-pause' },
       h('h2', { text: 'Pause' }),
-      bouton('Reprendre', 'btn-vert', () => { m.fermer(); enPause = false; }),
+      bouton('Reprendre', 'btn-vert', reprendre, { 'data-reprendre': '' }),
       bouton('Recommencer', 'btn-creme', () => { m.fermer(); app.aller({ ecran: 'jeu', niveau: def.id }); }),
       bouton('Quitter le service', 'btn-creme', () => { m.fermer(); app.aller({ ecran: 'carte', focus: def.id }); }),
-    ));
+    ), '', { echap: reprendre });
   };
+
+  // Clavier : Échap ou P mettent le service en pause (Échap dans la pause reprend : voir la modale).
+  const surTouche = (ev: KeyboardEvent): void => {
+    if (ev.repeat || modaleOuverte() || !demarre || enPause || fini) return;
+    if (ev.key === 'Escape' || ev.key === 'p' || ev.key === 'P') {
+      ev.preventDefault();
+      pause();
+    }
+  };
+  document.addEventListener('keydown', surTouche);
 
   const terminer = (): void => {
     if (fini) return;
@@ -149,7 +161,12 @@ export function ecranJeu(app: App, route: Route): Ecran {
     h('p', { text: def.intro }),
     recettes,
     h('div', { class: 'intro-objectifs' }, ...def.etoiles.map((s, i) => h('span', {}, h('i', { class: `etoiles-mini e${i + 1}` }), String(s)))),
-    bouton('C’est parti !', 'btn-rouge gros', () => { intro.fermer(); demarrer(); }, { 'data-commencer': '' }),
+    bouton('C’est parti !', 'btn-rouge gros', () => {
+      intro.fermer();
+      demarrer();
+      // Au clavier, la main se pose sur la première cagette (le tutoriel commence par là).
+      if (enModeClavier()) vue.element('[data-source]')?.focus({ preventScroll: true });
+    }, { 'data-commencer': '' }),
   ), 'intro');
 
   raf = requestAnimationFrame(boucle);
@@ -163,6 +180,7 @@ export function ecranJeu(app: App, route: Route): Ecran {
       cancelAnimationFrame(raf);
       audio.arreterMusique();
       document.removeEventListener('visibilitychange', surVisibilite);
+      document.removeEventListener('keydown', surTouche);
       if (controleurActif?.partie === p) controleurActif = null;
     },
   };

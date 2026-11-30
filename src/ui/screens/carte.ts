@@ -41,7 +41,7 @@ export function ecranCarte(app: App, route: Route): Ecran {
     const etoiles = s.niveaux[n.id]?.etoiles ?? 0;
     const el = h('button', {
       class: `etape lieu-${n.venue} ${ouvert ? 'ouverte' : 'fermee'} ${n.id === focus ? 'focus' : ''} ${etoiles > 0 ? 'faite' : ''}`,
-      type: 'button', 'data-niveau': n.id, 'aria-label': `${n.titre}${ouvert ? '' : ' (verrouillé)'}`, disabled: !ouvert,
+      type: 'button', 'data-niveau': n.id, 'data-focus-initial': n.id === focus && ouvert, 'aria-label': `${n.titre}${ouvert ? '' : ' (verrouillé)'}`, disabled: !ouvert,
     },
       ouvert ? h('span', { class: 'etape-num', text: String(n.numero) }) : h('img', { class: 'etape-cadenas', src: url('cadenas'), alt: '' }),
       h('span', { class: 'etape-etoiles' }, ...[1, 2, 3].map((k) => h('img', { src: url(k <= etoiles ? 'etoile' : 'etoile_vide'), alt: '' }))));
@@ -72,7 +72,7 @@ export function ecranCarte(app: App, route: Route): Ecran {
     ...panneaux,
     ...etapes,
     h('header', { class: 'barre-haut' },
-      h('button', { class: 'btn-rond retour', type: 'button', 'aria-label': 'Retour' }),
+      h('button', { class: 'btn-rond retour', type: 'button', 'aria-label': 'Retour', 'data-retour': '' }),
       h('div', { class: 'pastille' }, h('img', { src: url('etoile'), alt: '' }), h('span', { class: 'hud-valeur', text: String(etoilesTotales(s)) })),
       h('div', { class: 'pastille' }, h('img', { src: url('piece'), alt: '' }), h('span', { class: 'hud-valeur', text: String(s.pieces) })),
       bouton('Boutique', 'btn-moutarde petit', () => app.aller({ ecran: 'boutique' }), { 'data-boutique': '' })),

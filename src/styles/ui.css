@@ -32,8 +32,21 @@
   transform: rotate(-12deg);
 }
 .btn:active { transform: translateY(6px); box-shadow: inset 0 -4px 0 var(--ombre), 0 2px 0 var(--encre); }
-.btn:focus-visible { outline: 5px solid var(--moutarde); outline-offset: 5px; }
+/* Focus clavier visible partout, dans la couleur des boutons (double anneau : lisible sur fond clair ou sombre). */
+.btn:focus-visible, .btn-rond:focus-visible, .etape:focus-visible, .interrupteur:focus-visible, .onglet:focus-visible,
+[role='button']:focus-visible { outline: 5px solid var(--moutarde); outline-offset: 5px; box-shadow: 0 0 0 14px rgba(35, 50, 79, 0.55); }
+.btn:focus-visible { box-shadow: inset 0 -7px 0 var(--ombre), 0 8px 0 var(--encre), 0 0 0 14px rgba(35, 50, 79, 0.55); }
+.emp:focus-visible, .assiette:focus-visible { border-radius: 50%; }
 .btn img { width: 40px; height: 40px; object-fit: contain; }
+/* Zone de toucher agrandie sans changer le dessin : au moins 44 px CSS au doigt sur un téléphone courant
+   (scène 720 × 1400 réduite d'environ 0,57, donc 77 px de scène). Le ::before se place depuis l'intérieur
+   de la bordure ; agrandi en hauteur seulement, il ne déborde jamais sur le bouton voisin. */
+.btn.petit::before, .btn.prix::before { content: ''; position: absolute; inset: -14px -2px; }
+.onglet::before { content: ''; position: absolute; inset: -16px 0 0; }
+.hud .pause::before { content: ''; position: absolute; inset: -12px; border-radius: 50%; }
+/* Interrupteurs : toute la ligne (libellé compris) est touchable, prolongée jusqu'à mi-chemin des lignes voisines (écart 26 px). */
+.reglage { position: relative; }
+.reglage::before { content: ''; position: absolute; inset: -13px 0; }
 .btn-rouge { --fond: var(--tomate); --ombre: var(--tomate-fonce); --texte-btn: #fff; text-shadow: 0 3px 0 var(--encre); }
 .btn-vert { --fond: var(--menthe); --ombre: var(--menthe-fonce); --texte-btn: #fff; text-shadow: 0 3px 0 var(--encre); }
 .btn-moutarde { --fond: var(--moutarde); --ombre: var(--moutarde-fonce); --texte-btn: var(--encre); }
