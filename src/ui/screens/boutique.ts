@@ -38,7 +38,7 @@ export function ecranBoutique(app: App, route: Route): Ecran {
       const cout = prochainCout(s, a.id);
       const action = cout === null
         ? h('div', { class: 'badge-max', text: 'MAX' })
-        : bouton(String(cout), `btn-moutarde prix ${s.pieces < cout ? 'trop-cher' : ''}`, () => {
+        : bouton(String(cout), `btn-rouge prix ${s.pieces < cout ? 'trop-cher' : ''}`, () => {
           const r = acheter(app.sauvegarde, a.id);
           if (r.ok) { app.sauver(r.sauvegarde); audio.jouer('achat'); rendre(); } else audio.jouer('erreur');
         }, { 'data-acheter': a.id });
@@ -60,7 +60,7 @@ export function ecranBoutique(app: App, route: Route): Ecran {
     h('p', { class: 'boutique-intro', text: 'Équipe tes cuisines : chaque amélioration reste acquise pour tous les services du lieu.' }),
     onglets,
     liste,
-    h('div', { class: 'boutique-pied' }, bouton('Retour à la carte', 'btn-vert', () => app.aller({ ecran: 'carte' }), { 'data-carte': '' })));
+    h('div', { class: 'boutique-pied' }, bouton('Retour à la carte', 'btn-creme', () => app.aller({ ecran: 'carte' }), { 'data-carte': '' })));
   el.querySelector('.retour')?.addEventListener('click', () => app.aller({ ecran: 'carte' }));
   rendre();
   return { el };

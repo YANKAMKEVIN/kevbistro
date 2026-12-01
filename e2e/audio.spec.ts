@@ -72,7 +72,7 @@ test('son et musique coupés dans les réglages : silence total pendant un servi
   // Le clic de l'interrupteur « sons » a pu jouer avant la coupure : on repart de zéro.
   await page.evaluate(() => { window.__sons.bruitages = 0; window.__sons.musique = 0; });
   await page.locator('[data-retour]').click({ force: true });
-  await actif(page).locator('[data-jouer]').click({ force: true });
+  await actif(page).locator('[data-ouvrir-carte]').click({ force: true });
   await actif(page).locator('[data-niveau="toit-3"]').click({ force: true });
   await actif(page).locator('[data-commencer]').click({ force: true });
   await jouerUnPeu(page, 4000);

@@ -3,8 +3,9 @@
   --encre-douce: #6b4a36;
   --creme: #fff4e0;
   --papier: #fffaf1;
-  --tomate: #e8452c;
-  --tomate-fonce: #b92f1c;
+  /* Couleur d'action unique : assez sombre pour porter un texte blanc à 4,5:1 (4,7:1 mesuré). */
+  --tomate: #d6381f;
+  --tomate-fonce: #a92a16;
   --moutarde: #f5b82e;
   --moutarde-fonce: #c98a12;
   --menthe: #3dbe8b;

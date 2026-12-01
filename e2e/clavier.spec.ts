@@ -24,6 +24,9 @@ test('au clavier seul : du titre au service, pause par Échap ou P, quitter, ret
   expect(await focus(page)).toBe('body');
   await page.keyboard.press('Tab');
   await expect(page.locator('[data-jouer]')).toBeFocused();
+  // Le bouton discret « Carte » suit le bouton principal.
+  await page.keyboard.press('Tab');
+  await expect(page.locator('[data-ouvrir-carte]')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect.poll(() => ecran(page)).toBe('carte');
   // La carte s'ouvre sur le service conseillé (le premier non fait) : Entrée le lance.
@@ -153,7 +156,8 @@ test('focus visible : un anneau net sur les postes de cuisine et les boutons ron
 test('réglages au clavier : interrupteurs à la barre d’espace, Échap pour revenir', async ({ page }) => {
   await ouvrirAvec(page, avancee());
   await page.locator('[data-jouer]').focus();
-  await page.keyboard.press('Tab');
+  // Après le bouton principal : Carte, Boutique, puis Réglages.
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
   await expect(actif(page).getByRole('button', { name: 'Réglages' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect.poll(() => ecran(page)).toBe('reglages');

@@ -54,6 +54,11 @@ export function enregistrerBilan(s: Sauvegarde, b: Bilan, coupsDeFeu = 0): Sauve
   };
 }
 
+/** Retient que le premier geste guidé est acquis : la main fantôme ne sera plus montrée. */
+export function marquerGuide(s: Sauvegarde): Sauvegarde {
+  return s.guideFait ? s : { ...s, guideFait: true };
+}
+
 export function prochainCout(s: Sauvegarde, id: string): number | null {
   const a = amelioration(id);
   const n = s.ameliorations[id] ?? 0;

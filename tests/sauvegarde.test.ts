@@ -39,11 +39,29 @@ describe('sauvegarde versionnée', () => {
     const st = stockageMemoire();
     st.setItem(CLE_PRINCIPALE, JSON.stringify(v1));
     const s = charger(st).sauvegarde;
-    expect(s.version).toBe(2);
+    expect(s.version).toBe(VERSION_SAUVEGARDE);
     expect(s.pieces).toBe(75);
     expect(s.niveaux['toit-1']).toEqual({ etoiles: 2, meilleur: 0 });
     expect(s.reglages.musique).toBe(false);
     expect(s.tutorielVu).toBe(true);
+    // Qui a déjà des étoiles sait jouer : la main fantôme ne lui est pas remontrée.
+    expect(s.guideFait).toBe(true);
+  });
+
+  it('migre une sauvegarde v2 : le guidage est acquis si un service a déjà été terminé', () => {
+    const v2 = (tutorielVu: boolean): string => {
+      const brut: Record<string, unknown> = { ...sauvegardeNeuve(5), version: 2, pieces: 40, tutorielVu };
+      delete brut['guideFait'];
+      const donnees = JSON.stringify(brut);
+      return JSON.stringify({ somme: somme(donnees), donnees });
+    };
+    const ancien = deserialiser(v2(true), 5)!;
+    expect(ancien).toMatchObject({ version: 3, pieces: 40, tutorielVu: true, guideFait: true });
+    expect(deserialiser(v2(false), 5)).toMatchObject({ version: 3, tutorielVu: false, guideFait: false });
+    expect(migrer({ version: 2, tutorielVu: 'oui' })['guideFait']).toBe(false);
+    // Aller-retour : le drapeau survit à l'écriture.
+    expect(deserialiser(serialiser(ancien), 5)!.guideFait).toBe(true);
+    expect(valider({ version: 3, guideFait: 'oui' }, 1).guideFait).toBe(false);
   });
 
   it('refuse une version future plutôt que de l’écraser', () => {

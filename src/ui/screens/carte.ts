@@ -75,7 +75,7 @@ export function ecranCarte(app: App, route: Route): Ecran {
       h('button', { class: 'btn-rond retour', type: 'button', 'aria-label': 'Retour', 'data-retour': '' }),
       h('div', { class: 'pastille' }, h('img', { src: url('etoile'), alt: '' }), h('span', { class: 'hud-valeur', text: String(etoilesTotales(s)) })),
       h('div', { class: 'pastille' }, h('img', { src: url('piece'), alt: '' }), h('span', { class: 'hud-valeur', text: String(s.pieces) })),
-      bouton('Boutique', 'btn-moutarde petit', () => app.aller({ ecran: 'boutique' }), { 'data-boutique': '' })),
+      bouton('Boutique', 'btn-creme petit', () => app.aller({ ecran: 'boutique' }), { 'data-boutique': '' })),
   );
   el.querySelector('.retour')?.addEventListener('click', () => app.aller({ ecran: 'titre' }));
   return { el };

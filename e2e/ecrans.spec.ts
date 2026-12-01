@@ -39,7 +39,7 @@ function surveillerErreurs(page: Page): string[] {
 test('tous les écrans de menu, aller et retour', async ({ page }) => {
   const erreurs = surveillerErreurs(page);
   await ouvrirAvec(page, avancee());
-  await expect(page.locator('[data-jouer]')).toContainText('Continuer');
+  await expect(page.locator('[data-jouer]')).toContainText('Reprendre');
   await expect(page.locator('.titre-stats')).toContainText('10');
 
   // Réglages depuis le titre, puis retour.
@@ -82,7 +82,7 @@ test('tous les écrans de menu, aller et retour', async ({ page }) => {
 test('menu pause : reprendre, recommencer, quitter', async ({ page }) => {
   const erreurs = surveillerErreurs(page);
   await ouvrirAvec(page, avancee(), '/?vitesse=2');
-  await page.locator('[data-jouer]').click({ force: true });
+  await page.locator('[data-ouvrir-carte]').click({ force: true });
   await expect.poll(() => ecran(page)).toBe('carte');
   await page.locator('[data-niveau="toit-3"]').click({ force: true });
   await expect.poll(() => ecran(page)).toBe('jeu');

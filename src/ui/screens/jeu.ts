@@ -9,7 +9,8 @@ import { consommerEvenements, creerPartie } from '../../core/sim/etat';
 import { platDef } from '../../core/sim/regles';
 import { bilan } from '../../core/sim/score';
 import { avancer } from '../../core/sim/tick';
-import { enregistrerBilan } from '../../core/save/progression';
+import { guideUtile } from '../../core/guide/guide';
+import { enregistrerBilan, marquerGuide } from '../../core/save/progression';
 import type { App, Ecran, Route } from '../app';
 import { audio } from '../audio';
 import { auToucher, bouton, h } from '../dom';
@@ -49,7 +50,9 @@ export function ecranJeu(app: App, route: Route): Ecran {
   const p = creerPartie(def, app.sauvegarde.ameliorations);
   const vue = new VueJeu(p);
   const fx = new Effets(vue.fx);
-  const tuto = def.tutoriel ? new Tutoriel(vue.el) : null;
+  // Premier service d'un nouveau joueur : guidé par la main fantôme, jusqu'au premier client servi.
+  const tuto = guideUtile(def.tutoriel === true, app.sauvegarde.guideFait) ? new Tutoriel(vue.el, selecteurAction) : null;
+  let guideRetenu = false;
   const demo = new URLSearchParams(location.search).has('demo');
   let demarre = false;
   let enPause = false;
@@ -97,7 +100,14 @@ export function ecranJeu(app: App, route: Route): Ecran {
         avancer(p, PAS);
         accumulateur -= PAS;
       }
-      tuto?.mettreAJour(p);
+      if (tuto) {
+        tuto.mettreAJour(p);
+        // Premier client servi : c'est retenu tout de suite (même si le joueur quitte avant la fin du service).
+        if (!guideRetenu && tuto.gesteAcquis) {
+          guideRetenu = true;
+          app.sauver(marquerGuide(app.sauvegarde));
+        }
+      }
       audio.intensite(p.coupDeFeu > 0);
     }
     const nbEvenements = consommerEvenements(p, surEvenement);
@@ -120,7 +130,7 @@ export function ecranJeu(app: App, route: Route): Ecran {
     const reprendre = (): void => { m.fermer(); enPause = false; };
     const m = ouvrirModale(vue.el, h('div', { class: 'menu-pause' },
       h('h2', { text: 'Pause' }),
-      bouton('Reprendre', 'btn-vert', reprendre, { 'data-reprendre': '' }),
+      bouton('Reprendre', 'btn-rouge', reprendre, { 'data-reprendre': '' }),
       bouton('Recommencer', 'btn-creme', () => { m.fermer(); app.aller({ ecran: 'jeu', niveau: def.id }); }),
       bouton('Quitter le service', 'btn-creme', () => { m.fermer(); app.aller({ ecran: 'carte', focus: def.id }); }),
     ), '', { echap: reprendre });

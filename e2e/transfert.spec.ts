@@ -41,7 +41,7 @@ test('changer d’appareil : exporter sa partie, puis l’importer sur un naviga
   await expect.poll(() => p2.evaluate(() => window.__kevbistro.sauvegarde().pieces)).toBe(640);
   // La partie importée survit au rechargement.
   await p2.reload();
-  await expect(p2.locator('[data-jouer]')).toContainText('Continuer');
+  await expect(p2.locator('[data-jouer]')).toContainText('Reprendre');
   await expect(p2.locator('.titre-stats')).toContainText('640');
   await autre.close();
   expect(erreurs).toEqual([]);

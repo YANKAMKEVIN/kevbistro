@@ -34,7 +34,7 @@ test('sauvegarde abîmée : signalée sur le titre, restaurée depuis les régla
 
   // La progression restaurée survit au rechargement, et l'alerte a disparu.
   await page.reload();
-  await expect(page.locator('[data-jouer]')).toContainText('Continuer');
+  await expect(page.locator('[data-jouer]')).toContainText('Reprendre');
   await expect(page.locator('.titre-stats')).toContainText('640');
   await expect(actif(page).locator('[data-alerte-recup]')).toHaveCount(0);
   expect(await page.evaluate((cle) => localStorage.getItem(cle), CLE_ILLISIBLE)).toBeNull();

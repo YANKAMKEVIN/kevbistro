@@ -1,0 +1,105 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { LIEUX } from '../src/core/content/lieux';
+import { type Deficiency, contrast, deltaE, hex, simulate } from './support/vision';
+
+const lire = (chemin: string): string => readFileSync(new URL(chemin, import.meta.url), 'utf8');
+const base = lire('../src/styles/base.css');
+const ui = lire('../src/styles/ui.css');
+const jeu = lire('../src/styles/jeu.css');
+const ecrans = lire('../src/styles/ecrans.css');
+
+const jeton = (nom: string) => {
+  const m = base.match(new RegExp(`--${nom}:\\s*(#[0-9a-fA-F]{6})`));
+  if (!m) throw new Error(`jeton introuvable : ${nom}`);
+  return hex(m[1]!);
+};
+const BLANC = hex('#ffffff');
+/** Anneau de cuisson en cours (jaune), codé en dur dans jeu.css. */
+const CUISSON = hex('#ffd25a');
+const DALTONISMES: Deficiency[] = ['protanopie', 'deutéranopie', 'tritanopie'];
+
+describe('palette : lisibilité (4,5:1 au moins)', () => {
+  it('le texte blanc tient sur la couleur d’action', () => {
+    expect(contrast(BLANC, jeton('tomate'))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(BLANC, jeton('nuit'))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('le texte brun tient sur les fonds clairs et sur les pastilles colorées', () => {
+    for (const fond of ['creme', 'papier', 'menthe', 'moutarde'] as const) {
+      expect(contrast(jeton('encre'), jeton(fond)), `encre sur ${fond}`).toBeGreaterThanOrEqual(4.5);
+    }
+    for (const fond of ['creme', 'papier'] as const) {
+      expect(contrast(jeton('encre-douce'), jeton(fond)), `encre douce sur ${fond}`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(jeton('tomate-fonce'), jeton(fond)), `tomate foncée sur ${fond}`).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(contrast(jeton('creme'), jeton('nuit'))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(jeton('creme'), jeton('nuit-fonce'))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('fond crème plutôt que blanc pur, texte brun plutôt que noir', () => {
+    expect(base).not.toMatch(/--(creme|papier):\s*#fff(fff)?\s*;/i);
+    expect(base).not.toMatch(/--encre:\s*#000(000)?\s*;/i);
+  });
+
+  it('plus aucun texte blanc sur menthe ou sur moutarde (2,4:1 et 1,8:1)', () => {
+    expect(contrast(BLANC, jeton('menthe'))).toBeLessThan(4.5);
+    expect(ui).not.toMatch(/\.btn-vert|\.btn-moutarde/);
+    expect(ecrans).toMatch(/\.badge-max \{[^}]*color: var\(--encre\)/);
+    expect(jeu).toMatch(/\.combo\.actif \.combo-valeur \{[^}]*color: var\(--encre\)/);
+  });
+});
+
+describe('palette : une seule couleur d’action', () => {
+  it('le seul bouton coloré est le bouton tomate, cerné d’encre', () => {
+    const colores = [...ui.matchAll(/\.btn-([a-z]+) \{ --fond: var\(--([a-z-]+)\)/g)].map((m) => `${m[1]}:${m[2]}`);
+    expect(colores.sort()).toEqual(['creme:creme', 'rouge:tomate']);
+    expect(ui).toMatch(/\.btn-rouge > span \{[^}]*-webkit-text-stroke: 5px var\(--encre\)/);
+  });
+
+  it('le Toit porte la même tomate que les boutons', () => {
+    expect(hex(LIEUX[0]!.couleur)).toEqual(jeton('tomate'));
+  });
+});
+
+describe('palette : daltonisme (ΔE ≥ 10 entre deux couleurs qui portent une règle)', () => {
+  const paires: ReadonlyArray<readonly [string, ReturnType<typeof hex>, ReturnType<typeof hex>]> = [
+    ['cuit à point (menthe) / va brûler (tomate)', jeton('menthe'), jeton('tomate')],
+    ['en cuisson (jaune) / cuit à point (menthe)', CUISSON, jeton('menthe')],
+    ['en cuisson (jaune) / va brûler (tomate)', CUISSON, jeton('tomate')],
+    ['brûlé (anneau sombre) / cuit à point', hex('#3a2a22'), jeton('menthe')],
+    ['palier acquis (menthe) / à acheter', jeton('menthe'), hex('#eadfcd')],
+    ['Le Toit / Le Marché', hex(LIEUX[0]!.couleur), hex(LIEUX[1]!.couleur)],
+    ['Le Marché / La Gare', hex(LIEUX[1]!.couleur), hex(LIEUX[2]!.couleur)],
+    ['Le Toit / La Gare', hex(LIEUX[0]!.couleur), hex(LIEUX[2]!.couleur)],
+  ];
+  for (const [nom, a, b] of paires) {
+    it(nom, () => {
+      for (const d of DALTONISMES) expect(deltaE(simulate(a, d), simulate(b, d)), d).toBeGreaterThanOrEqual(10);
+    });
+  }
+
+  it('la jauge de patience (du vert au rouge) reste lisible, et sa longueur dit la même chose', () => {
+    const hsl = (teinte: number): ReturnType<typeof hex> => {
+      // hsl(teinte 70% 48%), comme dans jeu.css
+      const [s, l] = [0.7, 0.48];
+      const a = s * Math.min(l, 1 - l);
+      const f = (n: number): number => { const k = (n + teinte / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); };
+      return [f(0), f(8), f(4)];
+    };
+    for (const d of DALTONISMES) expect(deltaE(simulate(hsl(120), d), simulate(hsl(0), d)), d).toBeGreaterThanOrEqual(10);
+    expect(jeu).toMatch(/\.jauge i \{[^}]*transform: translateX\(calc\(\(var\(--r, 1\) - 1\) \* 100%\)\)/);
+  });
+});
+
+describe('palette : jamais la couleur seule', () => {
+  it('la cuisson porte un signe : coche quand c’est prêt, « ! » quand ça va brûler', () => {
+    expect(jeu).toMatch(/\.emp\[data-etat='pret'\]::after \{[^}]*url\("data:image\/svg\+xml/);
+    expect(jeu).toMatch(/\.emp\.danger::after \{ content: '!'/);
+  });
+
+  it('un palier d’amélioration acquis est marqué d’un point, une commande servie d’une coche', () => {
+    expect(ecrans).toMatch(/\.pips i\.on::after \{/);
+    expect(jeu).toMatch(/\.coche::after \{/);
+  });
+});
