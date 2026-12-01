@@ -31,7 +31,7 @@ export function encartRecuperation(app: App, rafraichir: () => void): HTMLElemen
   const message = h('p', { class: 'recup-message', role: 'status', 'aria-live': 'polite' });
   const actions = h('div', { class: 'recup-actions' });
   if (d.etat === 'reparable') {
-    actions.append(bouton('Restaurer', 'btn-vert petit', () => {
+    actions.append(bouton('Restaurer', 'btn-rouge petit', () => {
       if (!window.confirm('Remplacer la partie actuelle par la sauvegarde mise de côté ? La partie actuelle reste en copie de secours.')) return;
       const s = restaurer(app.stockage);
       if (!s) {

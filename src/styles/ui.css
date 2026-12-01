@@ -53,11 +53,14 @@
    Sur un petit téléphone, la ligne s'allonge un peu pour que chaque zone garde --cible de haut. */
 .reglage { position: relative; min-height: calc(var(--cible) - 26px); }
 .reglage::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); height: max(100% + 26px, var(--cible)); }
+/* Une seule couleur d'action (tomate) : texte blanc, gras, cerné d'encre. Tout le reste est en crème. */
 .btn-rouge { --fond: var(--tomate); --ombre: var(--tomate-fonce); --texte-btn: #fff; text-shadow: 0 3px 0 var(--encre); }
-.btn-vert { --fond: var(--menthe); --ombre: var(--menthe-fonce); --texte-btn: #fff; text-shadow: 0 3px 0 var(--encre); }
-.btn-moutarde { --fond: var(--moutarde); --ombre: var(--moutarde-fonce); --texte-btn: var(--encre); }
+.btn-rouge > span { -webkit-text-stroke: 5px var(--encre); paint-order: stroke fill; }
+.btn-rouge.petit > span, .btn-rouge.prix > span { -webkit-text-stroke-width: 4px; }
 .btn-creme { --fond: var(--creme); --ombre: #dcc6a2; }
 .btn.gros { min-height: 108px; font-size: 48px; padding: 0 56px; border-radius: 38px; }
+/* Bouton principal d'un écran : au moins 240 × 52 px CSS, même sur un téléphone de 360 × 640 (échelle 0,457). */
+.btn.principal { min-width: 560px; min-height: 120px; }
 .btn.petit { min-height: 64px; font-size: 26px; padding: 0 24px; border-radius: 22px; box-shadow: inset 0 -5px 0 var(--ombre), 0 6px 0 var(--encre); }
 .btn.petit::after { top: 7px; left: 12px; width: 18px; height: 8px; }
 .btn.danger { --fond: #ffd9d0; --ombre: #e9a596; }

@@ -1,41 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { actif, avancee, ecran, ouvrirAvec } from './aides';
-
-/**
- * Cibles au doigt (Pixel 7) : pour chaque bouton visible, on mesure la zone réellement touchable
- * en balayant depuis son centre avec elementFromPoint (le navigateur fait le test de visée, donc
- * une zone agrandie par ::before compte, et un voisin qui recouvre la cible la réduit).
- */
-async function tropPetites(page: Page, selecteur: string): Promise<string[]> {
-  return actif(page).locator(selecteur).evaluateAll((els) => {
-    const MIN = 44;
-    const touche = (e: Element, x: number, y: number): boolean => {
-      const t = document.elementFromPoint(x, y);
-      if (!t) return false;
-      if (t === e || e.contains(t)) return true;
-      // Un contrôle dans un <label> : toucher le libellé l'active aussi.
-      const libelle = e.closest('label');
-      return !!libelle && libelle.contains(t) && !t.closest('button, [role="button"]');
-    };
-    const etendue = (e: Element, cx: number, cy: number, dx: number, dy: number): number => {
-      let n = 0;
-      while (n < 80 && touche(e, cx + dx * (n + 1), cy + dy * (n + 1))) n++;
-      return n;
-    };
-    const fautes: string[] = [];
-    for (const e of els) {
-      const r = e.getBoundingClientRect();
-      if (r.width === 0 || r.bottom < 0 || r.top > innerHeight) continue;
-      const cx = r.left + r.width / 2;
-      const cy = r.top + r.height / 2;
-      if (!touche(e, cx, cy)) continue; // recouverte (fenêtre, voile) : hors sujet ici
-      const h = 1 + etendue(e, cx, cy, 0, -1) + etendue(e, cx, cy, 0, 1);
-      const l = 1 + etendue(e, cx, cy, -1, 0) + etendue(e, cx, cy, 1, 0);
-      if (h < MIN || l < MIN) fautes.push(`${(e.getAttribute('aria-label') ?? e.textContent ?? '').trim().slice(0, 30)} : ${l}×${h}`);
-    }
-    return fautes;
-  });
-}
+import { tropPetites } from './mesures';
 
 /**
  * Pixel 7, puis les petits téléphones encore courants : la scène 720 × 1400 y est plus réduite
@@ -60,7 +25,7 @@ for (const [nom, taille] of FORMATS) {
       fautes[quoi] = await tropPetites(page, sel);
     };
     await relever('titre');
-    await actif(page).locator('[data-jouer]').click({ force: true });
+    await actif(page).locator('[data-ouvrir-carte]').click({ force: true });
     await expect.poll(() => ecran(page)).toBe('carte');
     await relever('carte');
     await actif(page).locator('[data-boutique]').click({ force: true });

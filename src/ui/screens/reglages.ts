@@ -40,7 +40,7 @@ export function ecranReglages(app: App, route: Route): Ecran {
           app.aller({ ecran: 'titre' });
         }
       }),
-      bouton('Retour', 'btn-vert', () => app.aller(retour), { 'data-retour': '' }),
+      bouton('Retour', 'btn-creme', () => app.aller(retour), { 'data-retour': '' }),
       h('p', { class: 'credits', text: 'Kevbistro · jeu original. Illustrations générées pour le projet, musique et sons synthétisés en direct.' })));
   return { el };
 }

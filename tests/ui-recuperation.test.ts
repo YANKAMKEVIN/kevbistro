@@ -69,10 +69,10 @@ describe('Réglages : sauvegarde mise de côté', () => {
     expect(a.sauvegarde.pieces).toBe(777);
     expect(charger(st).sauvegarde.pieces).toBe(777);
     expect(a.misDeCote).toBe(false);
-    // L'écran est redessiné sans l'encart, et le retour mène au titre « Continuer ».
+    // L'écran est redessiné sans l'encart, et le retour mène au titre « Reprendre ».
     expect(courant(a).querySelector('[data-recup]')).toBeNull();
     cliquer(courant(a).querySelector('[data-retour]'));
-    expect(courant(a).querySelector('[data-jouer]')!.textContent).toContain('Continuer');
+    expect(courant(a).querySelector('[data-jouer]')!.textContent).toContain('Reprendre');
     expect(courant(a).querySelector('[data-alerte-recup]')).toBeNull();
   });
 

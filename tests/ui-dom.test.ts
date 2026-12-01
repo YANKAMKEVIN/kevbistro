@@ -18,6 +18,7 @@ import { ecranCarte } from '../src/ui/screens/carte';
 import { ecranBoutique } from '../src/ui/screens/boutique';
 import { ecranReglages } from '../src/ui/screens/reglages';
 import { ecranResultat } from '../src/ui/screens/resultat';
+import { TITRES_VICTOIRE } from '../src/core/praise/praise';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -199,11 +200,33 @@ describe('écrans de menu', () => {
     expect(a.route).toEqual({ ecran: 'jeu', niveau: 'toit-1' });
   });
 
-  it('titre d’une partie entamée : « Continuer » mène à la carte sur le bon niveau', () => {
+  it('titre : un seul bouton d’action, les autres sont discrets', () => {
+    const { app: neuf } = app();
+    neuf.aller({ ecran: 'titre' });
+    expect([...courant(neuf).querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Ouvrir le bistrot', 'Réglages']);
+    const s = enregistrerBilan(sauvegardeNeuve(), bilan(jouerPartie(creerPartie(niveau('toit-1')))));
+    const { app: a } = app(s);
+    a.aller({ ecran: 'titre' });
+    const boutons = [...courant(a).querySelectorAll('button')];
+    expect(boutons.map((b) => b.textContent)).toEqual(['Reprendre', 'Carte', 'Boutique', 'Réglages']);
+    expect(boutons.filter((b) => b.classList.contains('btn-rouge'))).toHaveLength(1);
+    expect(boutons.filter((b) => b.classList.contains('principal'))).toEqual([courant(a).querySelector('[data-jouer]')]);
+    expect(courant(a).querySelector('.titre-prochain')!.textContent).toBe('Le Toit · Service 2');
+  });
+
+  it('titre d’une partie entamée : « Reprendre » lance tout de suite le prochain service', () => {
     const s = enregistrerBilan(sauvegardeNeuve(), bilan(jouerPartie(creerPartie(niveau('toit-1')))));
     const { app: a } = app(s);
     a.aller({ ecran: 'titre' });
     cliquer(courant(a).querySelector('[data-jouer]'));
+    expect(a.route).toEqual({ ecran: 'jeu', niveau: 'toit-2' });
+  });
+
+  it('titre d’une partie entamée : le bouton discret « Carte » mène à la carte sur le bon niveau', () => {
+    const s = enregistrerBilan(sauvegardeNeuve(), bilan(jouerPartie(creerPartie(niveau('toit-1')))));
+    const { app: a } = app(s);
+    a.aller({ ecran: 'titre' });
+    cliquer(courant(a).querySelector('[data-ouvrir-carte]'));
     expect(a.route).toEqual({ ecran: 'carte', focus: 'toit-2' });
     const carte = courant(a);
     expect(carte.querySelector<HTMLButtonElement>('[data-niveau="toit-2"]')!.disabled).toBe(false);
@@ -277,8 +300,43 @@ describe('écrans de menu', () => {
     a.aller({ ecran: 'resultat', bilan: rate, coupsDeFeu: 0 });
     expect(courant(a).querySelector('[data-suivant]')).toBeNull();
     expect(courant(a).querySelector('.conseil')).not.toBeNull();
+    // L'échec se relance en un toucher : « Rejouer » est le bouton d'action, la carte reste à portée.
+    const action = courant(a).querySelector('.resultat-actions .principal')!;
+    expect(action.hasAttribute('data-rejouer')).toBe(true);
+    expect(courant(a).querySelectorAll('.resultat-actions .btn-rouge')).toHaveLength(1);
     cliquer(courant(a).querySelector('[data-carte]'));
     expect(a.route.ecran).toBe('carte');
+    a.aller({ ecran: 'resultat', bilan: rate, coupsDeFeu: 0 });
+    cliquer(courant(a).querySelector('[data-rejouer]'));
+    expect(a.route).toEqual({ ecran: 'jeu', niveau: 'toit-2' });
+  });
+
+  it('résultat : le bilan arrive en file, la prochaine récompense en dernier', () => {
+    const b = bilan(jouerPartie(creerPartie(niveau('toit-1'))));
+    const { app: a } = app(enregistrerBilan(sauvegardeNeuve(), b));
+    a.aller({ ecran: 'resultat', bilan: b, coupsDeFeu: 0 });
+    const rang = (el: Element): number => Number((el as HTMLElement).style.getPropertyValue('--i'));
+    const file = [...courant(a).querySelectorAll('.en-file')];
+    const rangs = file.map(rang);
+    expect(rangs).toEqual([...rangs].sort((x, y) => x - y));
+    expect(new Set(rangs)).toEqual(new Set([0, 1, 2, 3, 4, 5, 6]));
+    const dernier = file.at(-1)!;
+    expect(dernier.hasAttribute('data-prochain')).toBe(true);
+    expect(rang(dernier)).toBe(Math.max(...rangs));
+    expect(dernier.textContent).toMatch(/étoile/);
+    expect(TITRES_VICTOIRE).toContain(courant(a).querySelector('[data-titre-bilan]')!.textContent);
+    expect(courant(a).querySelector('[data-phrase]')!.textContent).toContain(`${b.servis} clients servis`);
+    // Les boutons ne sont pas dans la file : la célébration ne bloque jamais la main.
+    expect(courant(a).querySelector('.resultat-actions .en-file')).toBeNull();
+    expect(courant(a).querySelectorAll('.resultat-actions .btn-rouge')).toHaveLength(1);
+
+    // Un échec est court : pas d'étoiles ni de tableau, la raison d'abord.
+    const ferme = { ...b, etoiles: 0, reussi: false, perdus: 3 };
+    a.aller({ ecran: 'resultat', bilan: ferme, coupsDeFeu: 0 });
+    expect(courant(a).querySelector('[data-titre-bilan]')!.textContent).toBe('Le bistrot a fermé…');
+    expect(courant(a).querySelector('[data-phrase]')!.textContent).toContain('3 clients sont partis fâchés');
+    expect(courant(a).querySelector('.resultat-stats')).toBeNull();
+    expect(courant(a).querySelector('.resultat-etoiles')).toBeNull();
   });
 
   it('l’application démarre même si la sauvegarde stockée est corrompue', () => {

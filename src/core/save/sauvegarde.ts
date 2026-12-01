@@ -1,12 +1,12 @@
 /**
  * Sauvegarde versionnée et robuste.
- * - Schéma versionné avec migrations successives (v1 → v2 → …).
+ * - Schéma versionné avec migrations successives (v1 → v2 → v3 → …).
  * - Somme de contrôle pour détecter une écriture corrompue.
  * - Copie de secours : si la principale est illisible, on repart de la copie.
  * - Validation stricte : un champ invalide est remplacé par sa valeur par défaut.
  */
 
-export const VERSION_SAUVEGARDE = 2;
+export const VERSION_SAUVEGARDE = 3;
 export const CLE_PRINCIPALE = 'kevbistro.sauvegarde';
 export const CLE_SECOURS = 'kevbistro.sauvegarde.secours';
 /** Dernière sauvegarde illisible (corrompue ou d'une version future), mise de côté au lieu d'être écrasée. */
@@ -38,6 +38,8 @@ export interface Sauvegarde {
   reglages: Reglages;
   stats: Stats;
   tutorielVu: boolean;
+  /** Le premier geste guidé est acquis (un client servi main dans la main) : la main fantôme ne revient plus. */
+  guideFait: boolean;
   creeLe: number;
   majLe: number;
 }
@@ -58,6 +60,7 @@ export function sauvegardeNeuve(maintenant = Date.now()): Sauvegarde {
     reglages: { musique: true, sons: true, vibrations: true },
     stats: { clientsServis: 0, piecesGagnees: 0, coupsDeFeu: 0, parties: 0 },
     tutorielVu: false,
+    guideFait: false,
     creeLe: maintenant,
     majLe: maintenant,
   };
@@ -94,6 +97,8 @@ const MIGRATIONS: Record<number, (d: Brut) => Brut> = {
     creeLe: d['created'],
     majLe: d['created'],
   }),
+  // v2 : pas de drapeau de guidage. Qui a déjà terminé un service sait jouer : la main fantôme ne lui est pas remontrée.
+  2: (d) => ({ ...d, version: 3, guideFait: d['tutorielVu'] === true }),
 };
 
 export function migrer(d: Brut): Brut {
@@ -142,6 +147,7 @@ export function valider(d: Brut, maintenant = Date.now()): Sauvegarde {
       parties: entierPositif(st['parties'], 0),
     },
     tutorielVu: booleen(d['tutorielVu'], false),
+    guideFait: booleen(d['guideFait'], false),
     creeLe: entierPositif(d['creeLe'], maintenant),
     majLe: entierPositif(d['majLe'], maintenant),
   };

@@ -46,9 +46,10 @@ test('premier lancement : tutoriel, résultat, boutique et carte', async ({ page
 
   // La sauvegarde survit au rechargement.
   await page.reload();
-  await expect(page.locator('[data-jouer]')).toContainText('Continuer');
+  await expect(page.locator('[data-jouer]')).toContainText('Reprendre');
 
-  await page.locator('[data-jouer]').click({ force: true });
+  // La carte reste à un toucher, par son bouton discret.
+  await page.locator('[data-ouvrir-carte]').click({ force: true });
   await expect.poll(() => ecran(page)).toBe('carte');
   await expect(page.locator('[data-niveau="toit-2"]')).toBeEnabled();
   await expect(page.locator('[data-niveau="toit-3"]')).toBeDisabled();
