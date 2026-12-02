@@ -197,3 +197,12 @@
 .combo-valeur { position: absolute; right: 0; bottom: 6px; padding: 2px 10px 4px; border: 4px solid var(--encre); border-radius: 16px; background: var(--creme); font: 400 28px/1 var(--titre); }
 .combo.actif img { filter: drop-shadow(0 4px 0 var(--encre)); animation: flamme-danse 0.6s ease-in-out infinite alternate; }
 .combo.actif .combo-valeur { background: var(--menthe); color: var(--encre); }
+
+/* Paysage : la salle (720 × 720) à gauche avec le comptoir prolongé jusqu'en bas ; à droite, la cuisine
+   sous le bandeau, puis la barre du bas. Le bandeau s'étend sur toute la largeur. */
+.paysage .comptoir { height: 270px; }
+.paysage .cuisine { left: 720px; top: 116px; width: 720px; height: 556px; box-shadow: inset 14px 0 18px -8px rgba(21, 31, 51, 0.6); }
+.paysage .barre { left: 720px; top: 672px; }
+.paysage .jeu::before { content: ''; position: absolute; left: 720px; top: 0; width: 720px; height: 116px; background: linear-gradient(180deg, #2a1a10, #5a361e); }
+.paysage .assiettes { right: 720px; }
+.paysage .tuto { left: 732px; }

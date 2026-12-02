@@ -11,6 +11,16 @@ import { enModeClavier, suivreModeClavier } from './modeClavier';
 /** Dimensions logiques de la scène (portrait), mise à l'échelle sur tout écran. */
 export const LARGEUR = 720;
 export const HAUTEUR = 1400;
+/** Scène du service en paysage : la salle à gauche, la cuisine et la barre à droite. */
+export const LARGEUR_PAYSAGE = 1440;
+export const HAUTEUR_PAYSAGE = 810;
+/** Au-delà de ce rapport largeur / hauteur, le service passe en paysage. */
+export const SEUIL_PAYSAGE = 1.25;
+
+/** Le service se joue-t-il en paysage dans cette zone utile ? Les menus restent en colonne. */
+export function enPaysage(ecran: Route['ecran'], largeur: number, hauteur: number): boolean {
+  return ecran === 'jeu' && hauteur > 0 && largeur / hauteur >= SEUIL_PAYSAGE;
+}
 
 export type Route =
   | { ecran: 'titre' }
@@ -67,7 +77,9 @@ export class App {
   ajuster(): void {
     // Zone utile : la fenêtre moins l'encoche et la barre d'accueil des iPhone (env(safe-area-inset-*) sur .cadre).
     const { largeur: vw, hauteur: vh } = zoneUtile(this.cadre);
-    const echelle = Math.min(vw / LARGEUR, vh / HAUTEUR);
+    const paysage = enPaysage(this.route.ecran, vw, vh);
+    this.cadre.classList.toggle('paysage', paysage);
+    const echelle = paysage ? Math.min(vw / LARGEUR_PAYSAGE, vh / HAUTEUR_PAYSAGE) : Math.min(vw / LARGEUR, vh / HAUTEUR);
     this.scene.style.setProperty('--echelle', String(echelle));
     document.documentElement.style.setProperty('--echelle', String(echelle));
   }
@@ -112,6 +124,7 @@ export class App {
     if (!fabrique) throw new Error(`Écran inconnu : ${route.ecran}`);
     const ancien = this.courant;
     this.route = route;
+    this.ajuster();
     const nouveau = fabrique(this, route);
     nouveau.el.classList.add('ecran', 'entree');
     nouveau.el.dataset['ecran'] = route.ecran;
