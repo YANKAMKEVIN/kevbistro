@@ -117,3 +117,6 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* Service en paysage (voir App.ajuster) : scène large, salle à gauche, cuisine à droite. */
+.cadre.paysage .scene { width: 1440px; height: 810px; }

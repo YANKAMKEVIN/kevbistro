@@ -88,7 +88,7 @@ export class Tutoriel {
     if (!cible) return;
     const r = cible.getBoundingClientRect();
     const s = this.racine.getBoundingClientRect();
-    const k = s.width / 720 || 1;
+    const k = s.width / (this.racine.offsetWidth || 720) || 1;
     const x = Math.round((r.left + r.width / 2 - s.left) / k);
     const y = Math.round((r.top + r.height / 2 - s.top) / k);
     // Le rond éclaire l'objet, pas toute sa case (une cagette occupe une colonne entière).

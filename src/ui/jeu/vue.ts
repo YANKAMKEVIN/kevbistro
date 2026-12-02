@@ -141,7 +141,7 @@ export class VueJeu {
   centre(el: Element): { x: number; y: number } {
     const r = el.getBoundingClientRect();
     const s = this.el.getBoundingClientRect();
-    const echelle = s.width / 720 || 1;
+    const echelle = s.width / (this.el.offsetWidth || 720) || 1;
     return { x: (r.left + r.width / 2 - s.left) / echelle, y: (r.top + r.height / 2 - s.top) / echelle };
   }
 
@@ -149,7 +149,7 @@ export class VueJeu {
   boite(el: Element): { x: number; y: number; l: number; h: number } {
     const r = el.getBoundingClientRect();
     const s = this.el.getBoundingClientRect();
-    const echelle = s.width / 720 || 1;
+    const echelle = s.width / (this.el.offsetWidth || 720) || 1;
     return { x: (r.left + r.width / 2 - s.left) / echelle, y: (r.top + r.height / 2 - s.top) / echelle, l: r.width / echelle, h: r.height / echelle };
   }
 
