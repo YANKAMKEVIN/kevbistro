@@ -15,7 +15,7 @@ import { back, check, diag, finish, homeAndBack, inForeground, launch, measureFp
 const APK = process.argv[2] || 'android/app/build/outputs/apk/debug/app-debug.apk';
 /** Écran actif (pendant un fondu, l'ancien écran reste un instant dans la page). */
 const A = '.ecran:not(.sortie) ';
-const pieces = (page) => page.evaluate(() => Number(document.querySelector('.ecran:not(.sortie) .pastille-pieces .hud-valeur')?.textContent || 0));
+const pieces = (page) => page.evaluate(() => Number(document.querySelector('.ecran:not(.sortie) .souche-pieces .hud-valeur')?.textContent || 0));
 
 // Prédicats exécutés dans la page : ils ne dépendent que de leur argument.
 /** Écran `nom`, sans fenêtre par-dessus. */
@@ -74,7 +74,7 @@ try {
   await toucherVers(page, 'text=Réglages', 'réglages au toucher', auCalme, 'reglages');
   await retourVers(page, 'retour depuis les réglages : titre', auCalme, 'titre');
 
-  // Premier service : la présentation reste ouverte au retour (on lit les recettes), puis « C'est parti ! ».
+  // Premier service : la présentation reste ouverte au retour (on lit les recettes), puis « Ouvrir le service ».
   await toucherVers(page, `${A}[data-jouer]`, 'premier service : présentation', () => window.__kevbistro.ecran() === 'jeu' && !!document.querySelector('[data-commencer]'));
   await shot('2-presentation');
   await back();
