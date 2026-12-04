@@ -22,7 +22,7 @@ test('changer d’appareil : exporter sa partie, puis l’importer sur un naviga
   const p2 = await autre.newPage();
   const erreurs2 = surveillerErreurs(p2);
   await p2.goto('/');
-  await expect(p2.locator('[data-jouer]')).toContainText('Ouvrir le bistrot');
+  await expect(p2.locator('[data-jouer]')).toContainText('Premier service');
   await actif(p2).getByRole('button', { name: 'Réglages' }).click({ force: true });
   await expect.poll(() => ecran(p2)).toBe('reglages');
 
@@ -41,7 +41,7 @@ test('changer d’appareil : exporter sa partie, puis l’importer sur un naviga
   await expect.poll(() => p2.evaluate(() => window.__kevbistro.sauvegarde().pieces)).toBe(640);
   // La partie importée survit au rechargement.
   await p2.reload();
-  await expect(p2.locator('[data-jouer]')).toContainText('Reprendre');
+  await expect(p2.locator('[data-jouer]')).toContainText(/Passer en cuisine.* · Service \d/);
   await expect(p2.locator('.titre-stats')).toContainText('640');
   await autre.close();
   expect(erreurs).toEqual([]);

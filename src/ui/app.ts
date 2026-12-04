@@ -11,15 +11,18 @@ import { enModeClavier, suivreModeClavier } from './modeClavier';
 /** Dimensions logiques de la scène (portrait), mise à l'échelle sur tout écran. */
 export const LARGEUR = 720;
 export const HAUTEUR = 1400;
-/** Scène du service en paysage : la salle à gauche, la cuisine et la barre à droite. */
+/** Scène en paysage. Service : la salle à gauche, la cuisine et la barre à droite. Titre : l'illustration à gauche, la table à droite. */
 export const LARGEUR_PAYSAGE = 1440;
 export const HAUTEUR_PAYSAGE = 810;
 /** Au-delà de ce rapport largeur / hauteur, le service passe en paysage. */
 export const SEUIL_PAYSAGE = 1.25;
 
-/** Le service se joue-t-il en paysage dans cette zone utile ? Les menus restent en colonne. */
+/**
+ * L'écran s'étale-t-il en paysage dans cette zone utile ? Le service et l'écran titre, oui ;
+ * les autres menus (carte, boutique, réglages, addition) restent en colonne.
+ */
 export function enPaysage(ecran: Route['ecran'], largeur: number, hauteur: number): boolean {
-  return ecran === 'jeu' && hauteur > 0 && largeur / hauteur >= SEUIL_PAYSAGE;
+  return (ecran === 'jeu' || ecran === 'titre') && hauteur > 0 && largeur / hauteur >= SEUIL_PAYSAGE;
 }
 
 export type Route =

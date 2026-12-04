@@ -60,9 +60,9 @@ try {
   await until(page, 'le jeu démarre', () => window.__kevbistro?.ecran() === 'titre' && !!document.querySelector('[data-jouer]') && !document.getElementById('chargement'), 120000);
   check(true, `appli ouverte et écran titre affiché en ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   // Charge les polices depuis les fichiers de l'appli (elles ne sont lues qu'à leur premier usage).
-  await page.evaluate(() => Promise.all(['400 20px "Lilita One"', '800 20px Nunito'].map((f) => document.fonts.load(f))).then(() => document.fonts.ready)).catch(() => {});
+  await page.evaluate(() => Promise.all(['400 20px Lobster', '800 20px Nunito'].map((f) => document.fonts.load(f))).then(() => document.fonts.ready)).catch(() => {});
   check(
-    await page.evaluate(() => ['Lilita One', 'Nunito'].every((n) => [...document.fonts].some((f) => f.family.replace(/"/g, '') === n && f.status === 'loaded'))),
+    await page.evaluate(() => ['Lobster', 'Nunito'].every((n) => [...document.fonts].some((f) => f.family.replace(/"/g, '') === n && f.status === 'loaded'))),
     'polices embarquées chargées (hors ligne)',
   );
   check(await page.evaluate(() => window.Capacitor?.isNativePlatform() && document.documentElement.classList.contains('natif')), 'pont natif Capacitor actif');

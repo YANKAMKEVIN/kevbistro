@@ -1,23 +1,25 @@
 /* ——— Mise en page de la partie (scène 720 × 1400) ——— */
-.jeu { background: var(--nuit); overflow: hidden; }
+.jeu { background: var(--ardoise); overflow: hidden; }
 .jeu-fond { position: absolute; left: 0; top: 0; width: 720px; height: 720px; object-fit: cover; object-position: 50% 0%; }
 .ciel-feu { position: absolute; left: 0; top: 0; width: 720px; height: 720px; background: linear-gradient(180deg, rgba(255, 120, 30, 0.55), rgba(232, 69, 44, 0.15) 70%, transparent); opacity: 0; transition: opacity 0.4s; pointer-events: none; mix-blend-mode: overlay; }
 .jeu.en-feu .ciel-feu { opacity: 1; }
 
-/* HUD */
-.hud { position: absolute; top: 0; left: 0; right: 0; height: 116px; z-index: 6; display: flex; align-items: center; gap: 14px; padding: 18px 22px 22px; background: linear-gradient(180deg, rgba(21, 31, 51, 0.75), transparent); }
-.hud .pastille { height: 60px; }
-.hud .pastille img { width: 50px; height: 50px; }
-.pastille-pieces { min-width: 168px; }
-.coeurs { display: flex; gap: 2px; margin-left: auto; }
-.coeur { width: 54px; height: 54px; object-fit: contain; filter: drop-shadow(0 3px 0 var(--encre)); transition: transform 0.3s, filter 0.3s, opacity 0.3s; }
+/* HUD : la réglette du passe en haut de la salle. Les compteurs y pendent comme des souches de ticket,
+   les cœurs sont sur une ardoisine, la pause est une petite ardoise de comptoir. */
+.hud { position: absolute; top: 0; left: 0; right: 0; height: 116px; z-index: 6; display: flex; align-items: flex-start; gap: 16px; padding: 12px 22px 0; }
+.hud::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 18px; background: linear-gradient(180deg, #5a5a58, var(--ardoise) 55%, #1c1c1c); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35); }
+.hud .souche { height: 74px; padding-top: 12px; transform-origin: 50% 0; }
+.hud .souche img { width: 46px; height: 46px; }
+.souche-pieces { min-width: 150px; }
+.coeurs { display: flex; gap: 2px; margin: 8px 0 0 auto; padding: 5px 8px; border: 5px solid var(--bois); border-radius: 5px; background-color: var(--ardoise); box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.45), 0 0 0 2px #5a3418, 0 8px 12px -6px rgba(0, 0, 0, 0.6); transform: rotate(1.5deg); }
+.coeur { width: 46px; height: 46px; object-fit: contain; transition: transform 0.3s, opacity 0.3s; }
 .coeur.perdu { filter: grayscale(1) brightness(0.7); opacity: 0.55; transform: scale(0.8) rotate(-12deg); }
-.hud .pause { width: 68px; height: 68px; }
+.hud .pause { width: 72px; height: 72px; margin-top: 6px; }
 
 /* Clients */
 .salle { position: absolute; left: 0; top: 0; width: 720px; height: 720px; pointer-events: none; }
 .siege { position: absolute; left: var(--x); top: 122px; width: 178px; height: 490px; transform: translateX(-50%); }
-.client { position: absolute; left: 50%; bottom: 0; width: 280px; height: 270px; object-position: 50% 100%; object-fit: contain; transform: translateX(-50%); transform-origin: 50% 100%; filter: drop-shadow(0 4px 0 rgba(21, 31, 51, 0.35)); animation: respire 2.6s ease-in-out infinite; }
+.client { position: absolute; left: 50%; bottom: 0; width: 280px; height: 270px; object-position: 50% 100%; object-fit: contain; transform: translateX(-50%); transform-origin: 50% 100%; filter: drop-shadow(0 4px 0 rgba(43, 43, 43, 0.35)); animation: respire 2.6s ease-in-out infinite; }
 .siege:nth-child(2n) .client { animation-delay: -1.3s; }
 .siege.arrive .client { animation: arrive 0.8s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
 .siege.impatient .client { animation: impatient 0.5s ease-in-out infinite; }
@@ -30,36 +32,39 @@
 @keyframes part { 20% { transform: translateX(-50%) translateY(-18px); } to { transform: translateX(-50%) translateY(190px); } }
 @keyframes servi { 40% { transform: translateX(-50%) scale(1.08, 0.94); } }
 
-/* Bulle de commande */
-.bulle { position: absolute; left: 50%; top: 0; width: 172px; padding: 8px 8px 12px; transform: translateX(-50%); border: 4px solid var(--encre); border-radius: 24px; background: var(--papier); box-shadow: 0 5px 0 var(--encre); display: flex; flex-direction: column; align-items: center; gap: 4px; transform-origin: 50% 120%; animation: bulle-pop 0.45s 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
-.bulle::after { content: ''; position: absolute; left: 50%; bottom: -19px; width: 26px; height: 26px; margin-left: -13px; background: var(--papier); border-right: 4px solid var(--encre); border-bottom: 4px solid var(--encre); transform: rotate(45deg) scaleY(0.8); }
-.siege.part .bulle { animation: bulle-fin 0.25s ease-in forwards; }
-@keyframes bulle-pop { from { transform: translateX(-50%) scale(0); } }
-@keyframes bulle-fin { to { transform: translateX(-50%) scale(0); opacity: 0; } }
-.bulle-nom { font: 400 18px/1 var(--titre); color: var(--encre-douce); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.bulle-contenu { display: flex; align-items: center; justify-content: center; gap: 2px; flex-wrap: wrap; }
-.bulle-plat { position: relative; width: 112px; height: 104px; }
-.bulle-acc { position: relative; width: 64px; height: 64px; }
-.bulle-acc .objet { width: 100%; height: 100%; object-fit: contain; }
-.bulle-contenu:has(.bulle-acc + .bulle-acc) .bulle-plat { width: 90px; height: 84px; }
-.bulle-contenu:has(.bulle-acc + .bulle-acc) .bulle-acc { width: 50px; height: 50px; }
+/* Bon de commande : un ticket planté sur son pique-notes au-dessus du client ; il s'y balance. */
+.bon { --dent: 7px; position: absolute; left: 50%; top: 22px; width: 168px; padding: 16px 8px 8px; transform: translateX(-50%); background-color: var(--papier); box-shadow: 0 12px 16px -10px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(43, 43, 43, 0.1); display: flex; flex-direction: column; align-items: center; gap: 4px; transform-origin: 50% 8px; animation: bon-pop 0.45s 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both, bon-balance 3.4s 0.9s ease-in-out infinite alternate; }
+.siege:nth-child(2n) .bon { animation-delay: 0.45s, -0.8s; }
+.bon .pique { top: -22px; height: 34px; width: 6px; margin-left: -3px; }
+.siege.part .bon { animation: bon-fin 0.25s ease-in forwards; }
+@keyframes bon-pop { from { transform: translateX(-50%) translateY(-30px) rotate(-8deg); opacity: 0; } }
+@keyframes bon-balance { from { transform: translateX(-50%) rotate(-1.8deg); } to { transform: translateX(-50%) rotate(1.8deg); } }
+@keyframes bon-fin { to { transform: translateX(-50%) translateY(-26px) scale(0.6); opacity: 0; } }
+.bon-nom { width: 100%; padding-bottom: 3px; border-bottom: 2px dashed rgba(43, 43, 43, 0.45); text-align: center; font: 900 15px/1.1 var(--texte); letter-spacing: 0.5px; text-transform: uppercase; color: var(--encre); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bon-contenu { display: flex; align-items: center; justify-content: center; gap: 2px; flex-wrap: wrap; }
+.bon-plat { position: relative; width: 112px; height: 104px; }
+.bon-acc { position: relative; width: 64px; height: 64px; }
+.bon-acc .objet { width: 100%; height: 100%; object-fit: contain; }
+.bon-contenu:has(.bon-acc + .bon-acc) .bon-plat { width: 90px; height: 84px; }
+.bon-contenu:has(.bon-acc + .bon-acc) .bon-acc { width: 50px; height: 50px; }
 .coche { position: absolute; right: -4px; bottom: -2px; width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--encre); background: var(--menthe); transform: scale(0); transition: transform 0.3s cubic-bezier(0.2, 1.8, 0.4, 1); }
-.coche::after { content: ''; position: absolute; left: 9px; top: 4px; width: 8px; height: 15px; border-right: 4px solid #fff; border-bottom: 4px solid #fff; transform: rotate(45deg); }
+.coche::after { content: ''; position: absolute; left: 9px; top: 4px; width: 8px; height: 15px; border-right: 4px solid var(--encre); border-bottom: 4px solid var(--encre); transform: rotate(45deg); }
 .servi > .coche { transform: scale(1); }
 .servi > .plat, .servi > .objet { opacity: 0.35; filter: grayscale(0.6); }
-.jauge { width: 140px; height: 16px; border: 3px solid var(--encre); border-radius: 99px; background: #e8dccb; overflow: hidden; }
+/* Patience : une réglette au bas du ticket. */
+.jauge { width: 144px; height: 14px; border: 3px solid var(--encre); border-radius: 2px; background: var(--papier-ombre); overflow: hidden; }
 /* Jauges animées en transform (pas en width) : aucune mise en page recalculée à chaque image. */
-.jauge i { display: block; height: 100%; width: 100%; transform: translateX(calc((var(--r, 1) - 1) * 100%)); background: hsl(var(--teinte, 120) 70% 48%); border-radius: 99px; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.15); }
+.jauge i { display: block; height: 100%; width: 100%; transform: translateX(calc((var(--r, 1) - 1) * 100%)); background: hsl(var(--teinte, 120) 70% 48%); }
 .jeu.en-feu .jauge i { background: linear-gradient(90deg, #ffd25a, #ff7b2e); }
 
 /* Comptoir & assiettes */
-.comptoir { position: absolute; left: -10px; top: 548px; width: 740px; height: 178px; object-fit: fill; pointer-events: none; filter: drop-shadow(0 8px 0 rgba(21, 31, 51, 0.4)); }
+.comptoir { position: absolute; left: -10px; top: 548px; width: 740px; height: 178px; object-fit: fill; pointer-events: none; filter: drop-shadow(0 8px 0 rgba(43, 43, 43, 0.4)); }
 .assiettes { position: absolute; left: 0; right: 0; top: 520px; height: 150px; display: flex; justify-content: center; align-items: flex-end; gap: 14px; z-index: 2; }
 .assiette { position: relative; width: 156px; height: 150px; cursor: pointer; transition: transform 0.12s; }
 .assiette-fond { position: absolute; left: 0; bottom: 0; width: 156px; height: 92px; object-fit: contain; filter: drop-shadow(0 4px 0 rgba(59, 36, 24, 0.35)); }
 .assiette-plat { position: absolute; left: 14px; right: 14px; bottom: 26px; height: 118px; }
 .assiette.selection { transform: translateY(-14px); }
-.assiette.selection::before { content: ''; position: absolute; left: 6px; right: 6px; bottom: -6px; height: 70px; border-radius: 50%; border: 6px solid var(--moutarde); box-shadow: 0 0 22px rgba(245, 184, 46, 0.9); animation: halo 0.9s ease-in-out infinite; }
+.assiette.selection::before { content: ''; position: absolute; left: 6px; right: 6px; bottom: -6px; height: 70px; border-radius: 50%; border: 6px solid var(--moutarde); box-shadow: 0 0 22px rgba(242, 168, 29, 0.9); animation: halo 0.9s ease-in-out infinite; }
 .assiette.rebond .assiette-plat { animation: rebond 0.3s cubic-bezier(0.2, 1.8, 0.4, 1); }
 @keyframes halo { 50% { opacity: 0.55; } }
 @keyframes rebond { from { transform: scale(0.85, 1.12); } }
@@ -74,16 +79,17 @@
 .plat-gare .plat-garniture { width: 40%; height: 40%; }
 
 /* Cuisine */
-.cuisine { position: absolute; left: 0; top: 712px; width: 720px; height: 548px; background: url('/img/plan_travail.webp') center / cover, #c98446; box-shadow: inset 0 14px 18px -8px rgba(21, 31, 51, 0.6); }
+.cuisine { position: absolute; left: 0; top: 712px; width: 720px; height: 548px; background: url('/img/plan_travail.webp') center / cover, var(--bois-clair); box-shadow: inset 0 14px 18px -8px rgba(43, 43, 43, 0.6); }
 .postes { display: flex; gap: 10px; height: 280px; padding: 18px 16px 0; }
 .poste { position: relative; flex: calc(var(--places) + 1.2) 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; }
 .poste-image { width: 100%; height: 210px; object-fit: contain; filter: drop-shadow(0 6px 0 rgba(59, 36, 24, 0.35)); }
 .emplacements { position: absolute; left: 0; right: 0; top: 44px; display: flex; justify-content: center; gap: 4px; }
-.etiquette { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); padding: 3px 14px 4px; border-radius: 99px; background: rgba(59, 36, 24, 0.82); color: var(--creme); font: 800 17px var(--texte); white-space: nowrap; pointer-events: none; }
+/* Étiquette : un bout de papier de ticket, écrit en capitales. */
+.etiquette { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%) rotate(-1.5deg); padding: 3px 10px 3px; background: var(--papier); color: var(--encre); box-shadow: 0 3px 0 rgba(43, 43, 43, 0.35); font: 900 15px/1.2 var(--texte); letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
 .emp { position: relative; width: 96px; height: 96px; border-radius: 50%; cursor: pointer; }
-.emp-anneau { position: absolute; inset: 0; border-radius: 50%; background: rgba(21, 31, 51, 0.25); border: 3px dashed rgba(255, 244, 224, 0.45); }
-.emp[data-etat='cuisson'] .emp-anneau, .emp[data-etat='pret'] .emp-anneau, .emp[data-etat='brule'] .emp-anneau { border: 0; background: conic-gradient(var(--couleur-anneau, #ffd25a) calc(var(--p) * 360deg), rgba(21, 31, 51, 0.45) 0); -webkit-mask: radial-gradient(circle, transparent 54%, #000 56%); mask: radial-gradient(circle, transparent 54%, #000 56%); }
-.emp[data-etat='pret'] .emp-anneau { --couleur-anneau: color-mix(in srgb, var(--menthe) calc((1 - var(--b)) * 100%), var(--tomate)); background: conic-gradient(var(--couleur-anneau) calc((1 - var(--b)) * 360deg), rgba(21, 31, 51, 0.45) 0); }
+.emp-anneau { position: absolute; inset: 0; border-radius: 50%; background: rgba(43, 43, 43, 0.25); border: 3px dashed rgba(247, 241, 227, 0.55); }
+.emp[data-etat='cuisson'] .emp-anneau, .emp[data-etat='pret'] .emp-anneau, .emp[data-etat='brule'] .emp-anneau { border: 0; background: conic-gradient(var(--couleur-anneau, #ffd25a) calc(var(--p) * 360deg), rgba(43, 43, 43, 0.45) 0); -webkit-mask: radial-gradient(circle, transparent 54%, #000 56%); mask: radial-gradient(circle, transparent 54%, #000 56%); }
+.emp[data-etat='pret'] .emp-anneau { --couleur-anneau: color-mix(in srgb, var(--menthe) calc((1 - var(--b)) * 100%), var(--vichy)); background: conic-gradient(var(--couleur-anneau) calc((1 - var(--b)) * 360deg), rgba(43, 43, 43, 0.45) 0); }
 .emp[data-etat='brule'] .emp-anneau { background: #3a2a22; }
 .emp-objet { position: absolute; inset: 8px; display: grid; place-items: center; }
 .emp-objet .objet { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 0 rgba(59, 36, 24, 0.4)); animation: pose 0.3s cubic-bezier(0.2, 1.8, 0.4, 1); }
@@ -91,8 +97,8 @@
 .emp[data-etat='pret'] .objet { animation: pret 0.9s ease-in-out infinite; }
 .emp.danger .objet { animation: danger 0.3s ease-in-out infinite; }
 /* L'état ne tient jamais à la seule couleur de l'anneau : pastille « coche » quand c'est prêt, « ! » quand ça va brûler. */
-.emp[data-etat='pret']::after { content: ''; position: absolute; right: -6px; top: -8px; width: 36px; height: 36px; border-radius: 50%; border: 3px solid var(--encre); background: var(--menthe) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%233b2418' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 26px 26px no-repeat; color: #fff; font: 400 26px/30px var(--titre); text-align: center; }
-.emp.danger::after { content: '!'; background: var(--tomate); }
+.emp[data-etat='pret']::after { content: ''; position: absolute; right: -6px; top: -8px; width: 36px; height: 36px; border-radius: 50%; border: 3px solid var(--encre); background: var(--menthe) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%232b2b2b' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 26px 26px no-repeat; color: #fff; font: 900 26px/30px var(--texte); text-align: center; }
+.emp.danger::after { content: '!'; background: var(--vichy); }
 .emp-fumee { position: absolute; left: 50%; top: 0; width: 40px; height: 40px; margin-left: -20px; border-radius: 50%; background: rgba(255, 255, 255, 0.5); filter: blur(6px); opacity: 0; pointer-events: none; }
 .emp[data-etat='cuisson'] .emp-fumee { animation: vapeur 1.4s ease-out infinite; }
 .emp[data-etat='brule'] .emp-fumee { background: rgba(40, 30, 30, 0.75); animation: vapeur 0.9s ease-out infinite; }
@@ -110,20 +116,21 @@
 .source-objet { position: absolute; left: 50%; top: 2px; width: 92px; height: 82px; object-fit: contain; transform: translateX(-50%); filter: drop-shadow(0 3px 0 rgba(59, 36, 24, 0.35)); }
 .source .etiquette { bottom: 0; font-size: 16px; }
 
-/* Barre du bas */
-.barre { position: absolute; left: 0; right: 0; top: 1262px; height: 138px; display: grid; grid-template-columns: 130px 1fr 130px; align-items: center; gap: 14px; padding: 0 18px 12px; background: linear-gradient(180deg, #7a4c2b, #5a361e); border-top: 6px solid var(--encre); }
+/* Barre du bas : le bord de la table, nappe vichy. */
+.barre { --carreau: 23px; position: absolute; left: 0; right: 0; top: 1262px; height: 138px; display: grid; grid-template-columns: 130px 1fr 130px; align-items: center; gap: 14px; padding: 0 18px 8px; background-color: var(--nappe); background-image: var(--vichy-motif); background-size: 46px 46px; box-shadow: inset 0 6px 0 var(--papier), inset 0 12px 0 rgba(43, 43, 43, 0.3); }
 .poubelle { width: 118px; height: 118px; cursor: pointer; display: grid; place-items: center; transition: transform 0.08s; }
-.poubelle img { width: 104px; height: 104px; object-fit: contain; filter: drop-shadow(0 4px 0 var(--encre)); }
+.poubelle img { width: 104px; height: 104px; object-fit: contain; }
 .poubelle:active { transform: scale(0.92); }
 .jeu:has(.assiette.selection) .poubelle { animation: appel 0.7s ease-in-out infinite; }
 @keyframes appel { 50% { transform: scale(1.1) rotate(-5deg); } }
-.coupdefeu { position: relative; height: 104px; border-radius: 30px; border: 5px solid var(--encre); background: #3a2416; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 6px 0 var(--encre); cursor: pointer; }
-.coupdefeu-jauge { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; transform: translateX(calc((var(--p, 0) - 1) * 100%)); background: linear-gradient(180deg, #ffd25a, #ff7b2e 60%, #e8452c); transition: transform 0.25s; }
-.coupdefeu img { position: relative; width: 70px; height: 70px; object-fit: contain; filter: drop-shadow(0 3px 0 var(--encre)); }
-.coupdefeu-texte { position: relative; font: 400 34px/1 var(--titre); color: #fff; text-shadow: 0 3px 0 var(--encre); -webkit-text-stroke: 2px var(--encre); paint-order: stroke fill; letter-spacing: 1px; }
+/* Coup de feu : une ardoise de comptoir que la craie moutarde remplit, de gauche à droite. */
+.coupdefeu { position: relative; height: 100px; border: 7px solid var(--bois); border-radius: 6px; background-color: var(--ardoise); overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.5), 0 0 0 2px #5a3418, 0 10px 14px -8px rgba(0, 0, 0, 0.7); cursor: pointer; }
+.coupdefeu-jauge { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; transform: translateX(calc((var(--p, 0) - 1) * 100%)); background: linear-gradient(90deg, var(--vichy), var(--moutarde)); transition: transform 0.25s; }
+.coupdefeu img { position: relative; width: 62px; height: 62px; object-fit: contain; }
+.coupdefeu-texte { position: relative; font: 400 40px/1 var(--titre); color: var(--craie); -webkit-text-stroke: 5px var(--ardoise); paint-order: stroke fill; white-space: nowrap; }
 .coupdefeu.prete { animation: prete 0.8s ease-in-out infinite; }
 .coupdefeu.prete img { animation: flamme-danse 0.4s ease-in-out infinite alternate; }
-@keyframes prete { 50% { transform: scale(1.04); box-shadow: 0 6px 0 var(--encre), 0 0 40px rgba(255, 150, 40, 0.9); } }
+@keyframes prete { 50% { transform: scale(1.04); } }
 @keyframes flamme-danse { to { transform: scale(1.15) rotate(6deg); } }
 .bord-flammes { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.3s; box-shadow: inset 0 0 60px 20px rgba(255, 110, 30, 0.85), inset 0 -120px 120px -40px rgba(255, 170, 40, 0.8); z-index: 7; }
 .jeu.en-feu .bord-flammes { opacity: 1; animation: crepite 0.35s ease-in-out infinite alternate; }
@@ -131,9 +138,9 @@
 
 /* Effets */
 .fx { position: absolute; inset: 0; pointer-events: none; z-index: 8; }
-.fx-texte { position: absolute; transform: translate(-50%, -50%); font: 400 46px/1 var(--titre); color: var(--moutarde); -webkit-text-stroke: 6px var(--encre); paint-order: stroke fill; white-space: nowrap; animation: monte 1.3s cubic-bezier(0.2, 1.2, 0.4, 1) forwards; }
+.fx-texte { position: absolute; transform: translate(-50%, -50%); font: 900 46px/1 var(--texte); color: var(--moutarde); -webkit-text-stroke: 7px var(--encre); paint-order: stroke fill; white-space: nowrap; animation: monte 1.3s cubic-bezier(0.2, 1.2, 0.4, 1) forwards; }
 .fx-texte.pourboire { font-size: 28px; color: var(--menthe); animation-delay: 0.12s; opacity: 0; }
-.fx-texte.rate { color: #ff7b6b; font-size: 38px; }
+.fx-texte.rate { color: var(--craie-rouge); font-size: 38px; }
 @keyframes monte { 0% { opacity: 0; transform: translate(-50%, -20%) scale(0.5); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } 30% { transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -160%); } }
 .fx-piece { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; animation: vole 0.95s cubic-bezier(0.5, 0, 0.75, 0) both; }
 @keyframes vole { 0% { transform: translate(0, 0) scale(0.4); } 25% { transform: translate(var(--ecart), -60px) scale(1.1); } 100% { transform: translate(var(--dx), var(--dy)) scale(0.6); opacity: 0.9; } }
@@ -142,11 +149,12 @@
 .fx-fumee { position: absolute; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: rgba(60, 50, 50, 0.7); filter: blur(5px); animation: fumee 1.3s ease-out both; }
 @keyframes fumee { from { transform: scale(0.4); opacity: 0.9; } to { transform: translate(var(--dx), -110px) scale(1.8); opacity: 0; } }
 .fx-banniere { position: absolute; left: 50%; top: 600px; white-space: nowrap; animation: banniere 1.2s cubic-bezier(0.2, 1.4, 0.4, 1) forwards; }
-.fx-banniere span { display: inline-block; padding: 14px 44px 18px; border: 6px solid var(--encre); border-radius: 26px; background: var(--moutarde); font: 400 54px/1 var(--titre); color: #fff; -webkit-text-stroke: 4px var(--encre); paint-order: stroke fill; box-shadow: 0 8px 0 var(--encre); transform: rotate(-3deg); }
-.fx-banniere.combo span { background: var(--menthe); font-size: 44px; }
-.fx-banniere.feu span { background: linear-gradient(180deg, #ffd25a, #e8452c); font-size: 70px; }
-.fx-banniere.echec span { background: var(--nuit); }
-.fx-banniere.fin span { background: var(--tomate); }
+/* Bannière : une ardoise brandie en salle, le mot à la craie. */
+.fx-banniere span { display: inline-block; padding: 12px 40px 18px; border: 9px solid var(--bois); border-radius: 6px; background-color: var(--ardoise); font: 400 58px/1 var(--titre); color: var(--craie); box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.5), 0 0 0 2px #5a3418, 0 14px 20px -8px rgba(0, 0, 0, 0.7); transform: rotate(-3deg); }
+.fx-banniere.combo span { font-size: 46px; color: var(--moutarde); }
+.fx-banniere.feu span { font-size: 72px; color: var(--moutarde); }
+.fx-banniere.flamme span { color: var(--moutarde); }
+.fx-banniere.echec span { color: var(--craie-rouge); }
 @keyframes banniere { 0% { transform: translateX(-50%) scale(0); opacity: 0; } 15% { transform: translateX(-50%) scale(1.1); opacity: 1; } 25% { transform: translateX(-50%) scale(1); } 80% { opacity: 1; } 100% { transform: translateX(-50%) translateY(-60px); opacity: 0; } }
 .secoue { animation: secoue 0.3s ease-in-out; }
 @keyframes secoue { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
@@ -161,48 +169,51 @@
   45% { transform: translate(calc(-50% + var(--dx) * 0.45), calc(-50% + var(--dy) * 0.45 - 70px)) scale(1.08) rotate(-6deg); }
   100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.35); opacity: 0; }
 }
-.pastille.encaisse { animation: encaisse 0.35s cubic-bezier(0.2, 1.8, 0.4, 1); }
-@keyframes encaisse { 40% { transform: scale(1.14); } }
+.souche.encaisse { animation: encaisse 0.35s cubic-bezier(0.2, 1.8, 0.4, 1); }
+@keyframes encaisse { 40% { transform: scale(1.14) rotate(-1.5deg); } }
 .coupdefeu.nourrie img { animation: nourrie 0.45s cubic-bezier(0.2, 1.8, 0.4, 1); }
 @keyframes nourrie { 40% { transform: scale(1.3) rotate(-8deg); } }
 .coeur.brise { animation: brise 0.6s ease-out; }
-@keyframes brise { 0% { transform: scale(1); filter: drop-shadow(0 3px 0 var(--encre)); opacity: 1; } 25% { transform: scale(1.35) rotate(10deg); } 50% { transform: scale(1.1) rotate(-14deg); } }
+@keyframes brise { 0% { transform: scale(1); opacity: 1; } 25% { transform: scale(1.35) rotate(10deg); } 50% { transform: scale(1.1) rotate(-14deg); } }
 .poubelle.avale img { animation: avale 0.4s cubic-bezier(0.2, 1.6, 0.4, 1); }
 @keyframes avale { 30% { transform: scale(1.12, 0.86); } 60% { transform: scale(0.94, 1.08); } }
 
 /* Tutoriel */
 .tuto { position: absolute; left: 12px; right: 12px; bottom: 16px; z-index: 10; display: flex; align-items: flex-end; gap: 6px; pointer-events: none; transition: opacity 0.3s; }
 .tuto.cache, .guide-halo.cache, .guide-main.cache { opacity: 0; }
-.tuto.pop .tuto-bulle { animation: bulle-tuto 0.4s cubic-bezier(0.2, 1.6, 0.4, 1); }
-.tuto-chef { width: 150px; height: 150px; object-fit: contain; flex: none; filter: drop-shadow(0 4px 0 var(--encre)); }
-.tuto-bulle { flex: 1; margin: 0 0 30px; padding: 18px 22px; border: 5px solid var(--encre); border-radius: 26px 26px 26px 6px; min-height: 120px; display: flex; align-items: center; background: var(--papier); box-shadow: 0 6px 0 var(--encre); font: 800 25px/1.3 var(--texte); }
-@keyframes bulle-tuto { from { transform: scale(0.6); opacity: 0; } }
+.tuto.pop .tuto-ardoise { animation: ardoise-tuto 0.4s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.tuto-chef { width: 150px; height: 150px; object-fit: contain; flex: none; }
+/* La consigne du chef : une ardoise de comptoir, écrite à la craie. */
+.tuto-ardoise { flex: 1; margin: 0 0 26px; padding: 14px 20px; border-width: 8px; min-height: 120px; display: flex; align-items: center; font: 800 25px/1.3 var(--texte); color: var(--craie); transform: rotate(-0.8deg); }
+@keyframes ardoise-tuto { from { transform: scale(0.6); opacity: 0; } }
 /* Premier geste guidé : la cible reste éclairée dans un rond, tout le reste s'assombrit (une ombre portée
    géante autour du rond, sans toucher à l'opacité des éléments du jeu), et une main fantôme montre où toucher.
    Ni le halo ni la main ne prennent de toucher : on joue à travers. */
 .guide-halo, .guide-main { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1), opacity 0.3s; }
 .guide-halo { z-index: 9; --d: 150px; }
 .guide-halo::before, .guide-halo::after { content: ''; position: absolute; left: calc(var(--d) / -2); top: calc(var(--d) / -2); width: var(--d); height: var(--d); border-radius: 50%; }
-.guide-halo::before { box-shadow: 0 0 0 2400px rgba(21, 31, 51, 0.56); }
-.guide-halo::after { border: 7px solid #fff; box-shadow: 0 0 0 5px var(--encre), 0 0 30px rgba(255, 255, 255, 0.8); animation: cible 1s ease-in-out infinite; }
+.guide-halo::before { box-shadow: 0 0 0 2400px rgba(27, 27, 27, 0.6); }
+.guide-halo::after { border: 7px dashed var(--craie); box-shadow: 0 0 30px rgba(247, 241, 227, 0.6); animation: cible 1s ease-in-out infinite; }
 @keyframes cible { 50% { transform: scale(0.9); } }
 .guide-main { z-index: 11; }
-.guide-main svg { position: absolute; left: -14px; top: 26px; width: 132px; height: 165px; overflow: visible; opacity: 0.94; transform-origin: 42px 5px; transform: rotate(-18deg); filter: drop-shadow(0 7px 0 rgba(59, 36, 24, 0.35)); animation: guide-tape 1.1s ease-in-out infinite; }
+.guide-main svg { position: absolute; left: -14px; top: 26px; width: 132px; height: 165px; overflow: visible; opacity: 0.94; transform-origin: 42px 5px; transform: rotate(-18deg); filter: drop-shadow(0 7px 0 rgba(43, 43, 43, 0.35)); animation: guide-tape 1.1s ease-in-out infinite; }
 .guide-main-contour > * { fill: var(--encre); stroke: var(--encre); stroke-width: 12; stroke-linejoin: round; }
 .guide-main-peau > * { fill: var(--papier); }
-.guide-main-manche { fill: var(--tomate); stroke: var(--encre); stroke-width: 6; }
+.guide-main-manche { fill: var(--vichy); stroke: var(--encre); stroke-width: 6; }
 @keyframes guide-tape { 0%, 100% { transform: rotate(-18deg) translate(16px, 26px); } 45%, 60% { transform: rotate(-18deg) translate(0, 0) scale(0.95); } }
 .combo { position: relative; width: 118px; height: 118px; display: grid; place-items: center; }
-.combo img { width: 96px; height: 96px; object-fit: contain; filter: drop-shadow(0 4px 0 var(--encre)) grayscale(0.4); transition: filter 0.3s; }
-.combo-valeur { position: absolute; right: 0; bottom: 6px; padding: 2px 10px 4px; border: 4px solid var(--encre); border-radius: 16px; background: var(--creme); font: 400 28px/1 var(--titre); }
-.combo.actif img { filter: drop-shadow(0 4px 0 var(--encre)); animation: flamme-danse 0.6s ease-in-out infinite alternate; }
+.combo img { width: 96px; height: 96px; object-fit: contain; filter: grayscale(0.4); transition: filter 0.3s; }
+/* Le combo : une souche de ticket glissée sous la sonnette. */
+.combo-valeur { position: absolute; right: -2px; bottom: 4px; padding: 3px 10px 4px; background: var(--papier); box-shadow: 0 4px 0 rgba(43, 43, 43, 0.4); font: 900 28px/1 var(--texte); color: var(--encre); transform: rotate(-4deg); }
+.combo.actif img { filter: none; animation: flamme-danse 0.6s ease-in-out infinite alternate; }
 .combo.actif .combo-valeur { background: var(--menthe); color: var(--encre); }
 
 /* Paysage : la salle (720 × 720) à gauche avec le comptoir prolongé jusqu'en bas ; à droite, la cuisine
    sous le bandeau, puis la barre du bas. Le bandeau s'étend sur toute la largeur. */
 .paysage .comptoir { height: 270px; }
-.paysage .cuisine { left: 720px; top: 116px; width: 720px; height: 556px; box-shadow: inset 14px 0 18px -8px rgba(21, 31, 51, 0.6); }
+.paysage .cuisine { left: 720px; top: 116px; width: 720px; height: 556px; box-shadow: inset 14px 0 18px -8px rgba(43, 43, 43, 0.6); }
 .paysage .barre { left: 720px; top: 672px; }
-.paysage .jeu::before { content: ''; position: absolute; left: 720px; top: 0; width: 720px; height: 116px; background: linear-gradient(180deg, #2a1a10, #5a361e); }
+/* Au-dessus de la cuisine : le bandeau d'ardoise qui porte les cœurs et la pause. */
+.paysage .jeu::before { content: ''; position: absolute; left: 720px; top: 0; width: 720px; height: 116px; background-color: var(--ardoise); background-image: var(--ardoise-poussiere); box-shadow: inset 0 -8px 0 var(--bois); }
 .paysage .assiettes { right: 720px; }
 .paysage .tuto { left: 732px; }

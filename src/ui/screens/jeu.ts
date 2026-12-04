@@ -13,7 +13,10 @@ import { guideUtile } from '../../core/guide/guide';
 import { enregistrerBilan, marquerGuide } from '../../core/save/progression';
 import type { App, Ecran, Route } from '../app';
 import { audio } from '../audio';
-import { auToucher, bouton, h } from '../dom';
+import { auToucher, h } from '../dom';
+import { ardoise, titreArdoise } from '../habillage/ardoise';
+import { ligneCraie } from '../habillage/craie';
+import { piqueNotes, ticket } from '../habillage/ticket';
 import { Effets } from '../jeu/fx';
 import { creerRetours } from '../jeu/retours';
 import { Tutoriel } from '../jeu/tutoriel';
@@ -128,11 +131,14 @@ export function ecranJeu(app: App, route: Route): Ecran {
     enPause = true;
     audio.jouer('clic');
     const reprendre = (): void => { m.fermer(); enPause = false; };
-    const m = ouvrirModale(vue.el, h('div', { class: 'menu-pause' },
-      h('h2', { text: 'Pause' }),
-      bouton('Reprendre', 'btn-rouge', reprendre, { 'data-reprendre': '' }),
-      bouton('Recommencer', 'btn-creme', () => { m.fermer(); app.aller({ ecran: 'jeu', niveau: def.id }); }),
-      bouton('Quitter le service', 'btn-creme', () => { m.fermer(); app.aller({ ecran: 'carte', focus: def.id }); }),
+    // L'ardoise de pause : le ticket du service attend sur le pique-notes.
+    const m = ouvrirModale(vue.el, ardoise({ class: 'menu-pause' },
+      titreArdoise('h2', 'Pause'),
+      h('p', { class: 'ardoise-sur-titre', text: 'Le service attend' }),
+      piqueNotes(ticket('Reprendre', reprendre, { 'data-reprendre': '' }, { classe: 'principal', detail: `${l.nom} · Service ${def.numero}` })),
+      h('div', { class: 'pause-lignes' },
+        ligneCraie('Recommencer', () => { m.fermer(); app.aller({ ecran: 'jeu', niveau: def.id }); }),
+        ligneCraie('Quitter le service', () => { m.fermer(); app.aller({ ecran: 'carte', focus: def.id }); })),
     ), '', { echap: reprendre });
   };
 
@@ -165,18 +171,23 @@ export function ecranJeu(app: App, route: Route): Ecran {
     }),
     ...def.accompagnements.map((a) => h('div', { class: 'recette petite' }, imageObjet(a), h('b', { text: item(a).nom }))),
   );
-  const intro = ouvrirModale(vue.el, h('div', { class: 'intro-niveau' },
-    h('div', { class: 'intro-lieu', text: `${l.nom} · Service ${def.numero}` }),
-    h('h2', { text: def.titre }),
-    h('p', { text: def.intro }),
-    recettes,
-    h('div', { class: 'intro-objectifs' }, ...def.etoiles.map((s, i) => h('span', {}, h('i', { class: `etoiles-mini e${i + 1}` }), String(s)))),
-    bouton('C’est parti !', 'btn-rouge gros', () => {
+  // L'ardoise du jour : le menu du service écrit à la craie, puis le ticket qui ouvre le service.
+  // (En paysage, l'en-tête et le ticket passent à gauche, le menu à droite : voir .paysage .intro-niveau.)
+  const intro = ouvrirModale(vue.el, ardoise({ class: 'intro-niveau' },
+    h('div', { class: 'intro-entete' },
+      h('div', { class: 'ardoise-sur-titre intro-lieu', text: `${l.nom} · Service ${def.numero}` }),
+      titreArdoise('h2', def.titre),
+      h('p', { class: 'intro-texte', text: def.intro })),
+    h('div', { class: 'intro-menu' },
+      h('div', { class: 'ardoise-sur-titre', text: 'À l’ardoise ce soir' }),
+      recettes,
+      h('div', { class: 'intro-objectifs' }, ...def.etoiles.map((s, i) => h('span', {}, h('i', { class: `etoiles-mini e${i + 1}` }), String(s))))),
+    piqueNotes(ticket('Ouvrir le service', () => {
       intro.fermer();
       demarrer();
       // Au clavier, la main se pose sur la première cagette (le tutoriel commence par là).
       if (enModeClavier()) vue.element('[data-source]')?.focus({ preventScroll: true });
-    }, { 'data-commencer': '' }),
+    }, { 'data-commencer': '' }, { classe: 'principal' }), 'intro-pique'),
   ), 'intro');
 
   raf = requestAnimationFrame(boucle);

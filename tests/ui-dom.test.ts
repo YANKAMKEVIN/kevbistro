@@ -191,11 +191,12 @@ describe('écrans de menu', () => {
     (el as HTMLElement).click();
   };
 
-  it('titre d’une partie neuve : « Ouvrir le bistrot » lance le tutoriel', () => {
+  it('titre d’une partie neuve : « Passer en cuisine » lance le tutoriel', () => {
     const { app: a } = app();
     a.aller({ ecran: 'titre' });
     const jouer = courant(a).querySelector('[data-jouer]')!;
-    expect(jouer.textContent).toContain('Ouvrir le bistrot');
+    expect(jouer.querySelector('.ticket-verbe')!.textContent).toBe('Passer en cuisine');
+    expect(jouer.querySelector('.ticket-detail')!.textContent).toBe('Premier service');
     cliquer(jouer);
     expect(a.route).toEqual({ ecran: 'jeu', niveau: 'toit-1' });
   });
@@ -203,18 +204,19 @@ describe('écrans de menu', () => {
   it('titre : un seul bouton d’action, les autres sont discrets', () => {
     const { app: neuf } = app();
     neuf.aller({ ecran: 'titre' });
-    expect([...courant(neuf).querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Ouvrir le bistrot', 'Réglages']);
+    const libelle = (b: Element): string => (b.querySelector('.ticket-verbe') ?? b).textContent ?? '';
+    expect([...courant(neuf).querySelectorAll('button')].map(libelle)).toEqual(['Passer en cuisine', 'Réglages']);
     const s = enregistrerBilan(sauvegardeNeuve(), bilan(jouerPartie(creerPartie(niveau('toit-1')))));
     const { app: a } = app(s);
     a.aller({ ecran: 'titre' });
     const boutons = [...courant(a).querySelectorAll('button')];
-    expect(boutons.map((b) => b.textContent)).toEqual(['Reprendre', 'Carte', 'Boutique', 'Réglages']);
-    expect(boutons.filter((b) => b.classList.contains('btn-rouge'))).toHaveLength(1);
+    expect(boutons.map(libelle)).toEqual(['Passer en cuisine', 'Carte', 'Boutique', 'Réglages']);
+    expect(boutons.filter((b) => b.classList.contains('btn-ticket'))).toHaveLength(1);
     expect(boutons.filter((b) => b.classList.contains('principal'))).toEqual([courant(a).querySelector('[data-jouer]')]);
     expect(courant(a).querySelector('.titre-prochain')!.textContent).toBe('Le Toit · Service 2');
   });
 
-  it('titre d’une partie entamée : « Reprendre » lance tout de suite le prochain service', () => {
+  it('titre d’une partie entamée : « Passer en cuisine » lance tout de suite le prochain service', () => {
     const s = enregistrerBilan(sauvegardeNeuve(), bilan(jouerPartie(creerPartie(niveau('toit-1')))));
     const { app: a } = app(s);
     a.aller({ ecran: 'titre' });
@@ -287,7 +289,7 @@ describe('écrans de menu', () => {
     expect(a.sauvegarde.pieces).toBe(10);
   });
 
-  it('résultat : propose « Suivant » après une réussite, « Carte » après un échec', () => {
+  it('résultat : propose « Service suivant » après une réussite, « Carte » après un échec', () => {
     const p = jouerPartie(creerPartie(niveau('toit-1')));
     const b = bilan(p);
     const { app: a } = app(enregistrerBilan(sauvegardeNeuve(), b));
@@ -303,7 +305,7 @@ describe('écrans de menu', () => {
     // L'échec se relance en un toucher : « Rejouer » est le bouton d'action, la carte reste à portée.
     const action = courant(a).querySelector('.resultat-actions .principal')!;
     expect(action.hasAttribute('data-rejouer')).toBe(true);
-    expect(courant(a).querySelectorAll('.resultat-actions .btn-rouge')).toHaveLength(1);
+    expect(courant(a).querySelectorAll('.resultat-actions .btn-ticket')).toHaveLength(1);
     cliquer(courant(a).querySelector('[data-carte]'));
     expect(a.route.ecran).toBe('carte');
     a.aller({ ecran: 'resultat', bilan: rate, coupsDeFeu: 0 });
@@ -328,7 +330,7 @@ describe('écrans de menu', () => {
     expect(courant(a).querySelector('[data-phrase]')!.textContent).toContain(`${b.servis} clients servis`);
     // Les boutons ne sont pas dans la file : la célébration ne bloque jamais la main.
     expect(courant(a).querySelector('.resultat-actions .en-file')).toBeNull();
-    expect(courant(a).querySelectorAll('.resultat-actions .btn-rouge')).toHaveLength(1);
+    expect(courant(a).querySelectorAll('.resultat-actions .btn-ticket')).toHaveLength(1);
 
     // Un échec est court : pas d'étoiles ni de tableau, la raison d'abord.
     const ferme = { ...b, etoiles: 0, reussi: false, perdus: 3 };

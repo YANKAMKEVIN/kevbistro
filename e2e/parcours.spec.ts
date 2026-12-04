@@ -37,7 +37,7 @@ test('premier lancement : tutoriel, résultat, boutique et carte', async ({ page
   await page.locator('[data-jouer]').click({ force: true });
   await expect.poll(() => ecran(page)).toBe('jeu');
   await page.locator('[data-commencer]').click({ force: true });
-  await expect(page.locator('.tuto-bulle')).toContainText('Bienvenue');
+  await expect(page.locator('.tuto-ardoise')).toContainText('Bienvenue');
   await jouerService(page, false);
   await expect(page.locator('[data-resultat]')).toBeVisible();
   const s = await page.evaluate(() => window.__kevbistro.sauvegarde());
@@ -46,7 +46,7 @@ test('premier lancement : tutoriel, résultat, boutique et carte', async ({ page
 
   // La sauvegarde survit au rechargement.
   await page.reload();
-  await expect(page.locator('[data-jouer]')).toContainText('Reprendre');
+  await expect(page.locator('[data-jouer]')).toContainText(/Passer en cuisine.* · Service \d/);
 
   // La carte reste à un toucher, par son bouton discret.
   await page.locator('[data-ouvrir-carte]').click({ force: true });

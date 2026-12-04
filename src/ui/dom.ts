@@ -31,13 +31,6 @@ export function auToucher(el: HTMLElement, fn: (ev: Event) => void): void {
   });
 }
 
-/** Bouton « clic » classique (relâchement), pour les menus. */
-export function bouton(texte: string, classe: string, fn: () => void, attrs: Attrs = {}): HTMLButtonElement {
-  const b = h('button', { class: `btn ${classe}`, type: 'button', ...attrs }, h('span', { text: texte }));
-  b.addEventListener('click', () => fn());
-  return b;
-}
-
 /**
  * Met à jour un style, un texte ou une classe seulement s'il a changé (évite les recalculs inutiles).
  * Une table par type de valeur : aucune clé n'est construite à chaque appel, donc aucune allocation par image.

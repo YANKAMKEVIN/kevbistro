@@ -1,12 +1,12 @@
 // Grille tirée du top 10 mobile, mesurée sur un téléphone debout : un seul gros bouton sous le pouce,
 // deux touchers avant de jouer, premier geste guidé par la main fantôme en moins de 10 s, textes lisibles,
-// cibles d'au moins 44 px, bilan qui arrive en file et échec relancé en un toucher.
+// cibles d'au moins 48 px (44 pour les cases de la cuisine), bilan qui arrive en file et échec relancé en un toucher.
 import { expect, test, type CDPSession, type Page } from '@playwright/test';
 import { TITRES_VICTOIRE } from '../src/core/praise/praise';
 import { sauvegardeNeuve } from '../src/core/save/sauvegarde';
 import type { Sauvegarde } from '../src/core/save/sauvegarde';
 import { actif, ecran, ouvrirAvec, surveillerErreurs } from './aides';
-import { CIBLES, textesPeuLisibles, tropPetites } from './mesures';
+import { CIBLES, CUISINE_MIN, textesPeuLisibles, tropPetites } from './mesures';
 
 const FORMATS = [
   { nom: 'grand téléphone 412 × 915', width: 412, height: 915 },
@@ -73,12 +73,12 @@ for (const format of FORMATS) {
     expect(b.hauteur, 'hauteur du bouton principal').toBeGreaterThanOrEqual(52);
     expect(b.centre, 'centre du bouton principal').toBeGreaterThanOrEqual(0.72);
     expect(b.centre, 'centre du bouton principal').toBeLessThanOrEqual(0.79);
-    await expect(actif(page).locator('.btn-rouge')).toHaveCount(1);
-    await expect(actif(page).locator('button:not(.btn-rouge):not(.btn-creme)')).toHaveCount(0);
+    await expect(actif(page).locator('.btn-ticket')).toHaveCount(1);
+    await expect(actif(page).locator('button:not(.btn-ticket):not(.btn-craie)')).toHaveCount(0);
     expect(await textesPeuLisibles(page), 'textes de l’accueil').toEqual([]);
     expect(await tropPetites(page, CIBLES), 'cibles de l’accueil').toEqual([]);
 
-    // Deux touchers avant de jouer : le bouton principal, puis « C'est parti ! ».
+    // Deux touchers avant de jouer : le ticket « Passer en cuisine », puis « Ouvrir le service ».
     let touchers = 0;
     await toucherCentre(page, cdp, '[data-jouer]');
     touchers++;
@@ -111,12 +111,12 @@ for (const format of FORMATS) {
     });
     expect(guide.svg).toBe(true);
     expect(guide.pointeurs).toEqual(['none', 'none']);
-    expect(guide.voile, 'le reste de la scène est assombri autour de la cible').toContain('rgba(21, 31, 51, 0.56)');
+    expect(guide.voile, 'le reste de la scène est assombri autour de la cible').toContain('rgba(27, 27, 27, 0.6)');
     expect(guide.traverse, 'un toucher sur la main passe au travers').toBe(true);
     expect(Math.min(...guide.taille), 'main assez grande pour être vue').toBeGreaterThanOrEqual(44);
-    await expect(actif(page).locator('.tuto-bulle')).toContainText('Touche le pain');
+    await expect(actif(page).locator('.tuto-ardoise')).toContainText('Touche le pain');
     expect(await textesPeuLisibles(page), 'textes de la cuisine').toEqual([]);
-    expect(await tropPetites(page, CIBLES), 'cibles de la cuisine').toEqual([]);
+    expect(await tropPetites(page, CIBLES, CUISINE_MIN), 'cibles de la cuisine').toEqual([]);
 
     // Premier geste, là où la main le montre (à travers elle) : le pain se pose, en moins de 10 s.
     await toucher(page, cdp, pose.x, pose.y);
@@ -193,7 +193,7 @@ for (const format of FORMATS) {
     expect(b.hauteur).toBeGreaterThanOrEqual(52);
     expect(b.centre, 'centre du bouton d’action du bilan').toBeGreaterThanOrEqual(0.72);
     expect(b.centre, 'centre du bouton d’action du bilan').toBeLessThanOrEqual(0.79);
-    await expect(actif(page).locator('.btn-rouge')).toHaveCount(1);
+    await expect(actif(page).locator('.btn-ticket')).toHaveCount(1);
     expect(await textesPeuLisibles(page), 'textes du bilan').toEqual([]);
     expect(erreurs).toEqual([]);
   });
@@ -213,7 +213,7 @@ test('grille : échec court, qui dit pourquoi, relancé en un toucher', async ({
   expect(await tropPetites(page, CIBLES), 'cibles du bilan d’échec').toEqual([]);
   const action = actif(page).locator('.resultat-actions .principal');
   await expect(action).toHaveAttribute('data-rejouer', '');
-  await expect(actif(page).locator('.btn-rouge')).toHaveCount(1);
+  await expect(actif(page).locator('.btn-ticket')).toHaveCount(1);
   // Un toucher : le même service est relancé.
   await action.tap();
   await expect.poll(() => ecran(page)).toBe('jeu');

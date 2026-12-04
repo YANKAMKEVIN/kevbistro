@@ -14,7 +14,7 @@ test('sauvegarde abîmée : signalée sur le titre, restaurée depuis les régla
   const erreurs = surveillerErreurs(page);
   await ouvrirAvec(page, abimee());
   // Le jeu démarre sur une partie neuve, mais signale la sauvegarde mise de côté.
-  await expect(page.locator('[data-jouer]')).toContainText('Ouvrir le bistrot');
+  await expect(page.locator('[data-jouer]')).toContainText('Premier service');
   const alerte = actif(page).locator('[data-alerte-recup]');
   await expect(alerte).toBeVisible();
   await alerte.click({ force: true });
@@ -34,7 +34,7 @@ test('sauvegarde abîmée : signalée sur le titre, restaurée depuis les régla
 
   // La progression restaurée survit au rechargement, et l'alerte a disparu.
   await page.reload();
-  await expect(page.locator('[data-jouer]')).toContainText('Reprendre');
+  await expect(page.locator('[data-jouer]')).toContainText(/Passer en cuisine.* · Service \d/);
   await expect(page.locator('.titre-stats')).toContainText('640');
   await expect(actif(page).locator('[data-alerte-recup]')).toHaveCount(0);
   expect(await page.evaluate((cle) => localStorage.getItem(cle), CLE_ILLISIBLE)).toBeNull();
