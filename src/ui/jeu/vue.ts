@@ -8,6 +8,7 @@ import { etatEmplacement, objetsUtiles, platDef, produitEmplacement, progression
 import { url } from '../assets';
 import { Cache, h } from '../dom';
 import { composerPlat, imageObjet } from '../plat';
+import { souche } from '../habillage/ticket';
 
 interface RefSiege {
   racine: HTMLElement;
@@ -57,16 +58,17 @@ export class VueJeu {
     this.combo = h('span', { class: 'combo-valeur', text: '×0' });
     this.hudPieces = h('span', { class: 'hud-valeur', text: '0' });
     this.restants = h('span', { class: 'hud-valeur' });
-    this.boutonPause = h('button', { class: 'btn-rond pause', type: 'button', 'aria-label': 'Pause' }, h('i'), h('i'));
+    this.boutonPause = h('button', { class: 'btn-ardoisine pause', type: 'button', 'aria-label': 'Pause' }, h('i'), h('i'));
     for (let i = 0; i < COEURS; i++) this.coeurs.push(h('img', { class: 'coeur', src: url('coeur'), alt: '' }));
     this.flamme = h('div', { class: 'coupdefeu', 'data-coupdefeu': '', role: 'button', tabindex: '0', 'aria-label': 'Coup de feu' },
       h('div', { class: 'coupdefeu-jauge' }), h('img', { src: url('flamme'), alt: '' }));
-    this.flammeTexte = h('span', { class: 'coupdefeu-texte', text: 'COUP DE FEU' });
+    this.flammeTexte = h('span', { class: 'coupdefeu-texte', text: 'Coup de feu' });
     this.flamme.append(this.flammeTexte);
 
     const hud = h('header', { class: 'hud' },
-      h('div', { class: 'pastille pastille-pieces' }, h('img', { src: url('piece'), alt: '' }), this.hudPieces),
-      h('div', { class: 'pastille pastille-clients' }, h('img', { src: url('toque'), alt: '' }), this.restants),
+      // La réglette du passe : les compteurs y pendent comme des souches de ticket.
+      souche(url('piece'), this.hudPieces, 'souche-pieces'),
+      souche(url('toque'), this.restants, 'souche-clients'),
       h('div', { class: 'coeurs' }, ...this.coeurs),
       this.boutonPause,
     );
@@ -231,7 +233,7 @@ export class VueJeu {
     c.classe(this.el, 'en-feu', p.coupDeFeu > 0);
     c.texte(this.combo, `×${p.combo}`);
     c.classe(this.combo.parentElement as HTMLElement, 'actif', p.combo >= 2);
-    c.texte(this.flammeTexte, p.coupDeFeu > 0 ? `${Math.ceil(p.coupDeFeu)} s` : p.flamme >= 1 ? 'COUP DE FEU !' : 'COUP DE FEU');
+    c.texte(this.flammeTexte, p.coupDeFeu > 0 ? `${Math.ceil(p.coupDeFeu)} s` : p.flamme >= 1 ? 'Coup de feu !' : 'Coup de feu');
   }
 
   /**
@@ -280,13 +282,14 @@ export class VueJeu {
     const plat = platDef(this.p.cuisine, cl.commande.plat);
     ref.uid = cl.uid;
     ref.racine.className = 'siege';
-    const cochePlat = h('div', { class: 'bulle-plat' }, composerPlat(this.p.cuisine, plat.base, plat.garnitures, true), h('i', { class: 'coche' }));
-    const acc = cl.commande.accompagnements.map((a) => h('div', { class: 'bulle-acc' }, imageObjet(a), h('i', { class: 'coche' })));
+    const cochePlat = h('div', { class: 'bon-plat' }, composerPlat(this.p.cuisine, plat.base, plat.garnitures, true), h('i', { class: 'coche' }));
+    const acc = cl.commande.accompagnements.map((a) => h('div', { class: 'bon-acc' }, imageObjet(a), h('i', { class: 'coche' })));
     ref.jauge = h('div', { class: 'jauge' }, h('i'));
     ref.coches = [cochePlat, ...acc];
     ref.racine.replaceChildren(
       h('img', { class: 'client', src: url(def.sprite), alt: def.nom }),
-      h('div', { class: 'bulle' }, h('div', { class: 'bulle-nom', text: plat.nom }), h('div', { class: 'bulle-contenu' }, cochePlat, ...acc), ref.jauge),
+      // La commande : un ticket planté sur le pique-notes, au-dessus du client.
+      h('div', { class: 'bon' }, h('i', { class: 'pique', 'aria-hidden': 'true' }), h('div', { class: 'bon-nom', text: plat.nom }), h('div', { class: 'bon-contenu' }, cochePlat, ...acc), ref.jauge),
     );
   }
 }

@@ -11,7 +11,7 @@ const focus = (page: Page): Promise<string> => page.evaluate(() => {
   if (!a || a === document.body) return 'body';
   const d = a.dataset;
   return d['niveau'] ?? d['source'] ?? d['emplacement'] ?? (d['assiette'] !== undefined ? `assiette ${d['assiette']}` : undefined)
-    ?? a.getAttribute('aria-label') ?? a.textContent?.trim() ?? a.tagName;
+    ?? a.getAttribute('aria-label') ?? (a.querySelector('.ticket-verbe') ?? a).textContent?.trim() ?? a.tagName;
 });
 const dansLaFenetre = (page: Page): Promise<boolean> => page.evaluate(() => !!document.activeElement?.closest('.voile:not(.fermee) [role="dialog"]'));
 const pauseOuverte = (page: Page) => actif(page).locator('.voile:not(.fermee) .menu-pause');
@@ -96,8 +96,8 @@ test('pause au clavier : le temps est vraiment gelé, et Échap maintenu ne fait
   for (let i = 0; i < 5; i++) await page.keyboard.down('Escape');
   await page.keyboard.up('Escape');
   await expect(pauseOuverte(page)).toBeVisible();
-  const restants = async (): Promise<string> => (await actif(page).locator('.pastille-clients .hud-valeur').textContent()) ?? '';
-  const pieces = async (): Promise<string> => (await actif(page).locator('.pastille-pieces .hud-valeur').textContent()) ?? '';
+  const restants = async (): Promise<string> => (await actif(page).locator('.souche-clients .hud-valeur').textContent()) ?? '';
+  const pieces = async (): Promise<string> => (await actif(page).locator('.souche-pieces .hud-valeur').textContent()) ?? '';
   const avant = [await restants(), await pieces()];
   await page.waitForTimeout(1500);
   expect([await restants(), await pieces()]).toEqual(avant);
@@ -144,7 +144,7 @@ test('focus visible : un anneau net sur les postes de cuisine et les boutons ron
   await expect(actif(page).locator('[data-commencer]')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect.poll(() => page.evaluate(() => window.__kevbistro.enCours())).toBe(true);
-  for (const sel of ['[data-source]', '[data-emplacement]', '[data-assiette]', '[data-coupdefeu]', '.btn-rond.pause']) {
+  for (const sel of ['[data-source]', '[data-emplacement]', '[data-assiette]', '[data-coupdefeu]', '.btn-ardoisine.pause']) {
     const el = actif(page).locator(sel).first();
     await el.focus();
     await page.keyboard.press('Shift'); // signale une navigation clavier (:focus-visible)
@@ -177,7 +177,7 @@ test('au doigt : aucun anneau de focus imposé au chargement ni à l’ouverture
   expect(await focus(page)).toBe('body');
   await actif(page).locator('[data-commencer]').click();
   await expect.poll(() => page.evaluate(() => window.__kevbistro.enCours())).toBe(true);
-  await actif(page).locator('.btn-rond.pause').click();
+  await actif(page).locator('.btn-ardoisine.pause').click();
   await expect(pauseOuverte(page)).toBeVisible();
   await page.waitForTimeout(300);
   const anneau = await page.evaluate(() => !!document.querySelector(':focus-visible'));

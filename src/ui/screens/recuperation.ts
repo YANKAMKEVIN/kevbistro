@@ -1,7 +1,8 @@
 import { diagnosticMisDeCote, nomExport, oublier, restaurer, resume } from '../../core/save/recuperation';
 import type { App } from '../app';
 import { audio } from '../audio';
-import { bouton, h } from '../dom';
+import { h } from '../dom';
+import { ligneCraie } from '../habillage/craie';
 
 /** Propose au navigateur d'enregistrer `texte` dans un fichier. Renvoie faux si c'est impossible. */
 export function telecharger(nom: string, texte: string): boolean {
@@ -31,7 +32,7 @@ export function encartRecuperation(app: App, rafraichir: () => void): HTMLElemen
   const message = h('p', { class: 'recup-message', role: 'status', 'aria-live': 'polite' });
   const actions = h('div', { class: 'recup-actions' });
   if (d.etat === 'reparable') {
-    actions.append(bouton('Restaurer', 'btn-rouge petit', () => {
+    actions.append(ligneCraie('Restaurer', () => {
       if (!window.confirm('Remplacer la partie actuelle par la sauvegarde mise de côté ? La partie actuelle reste en copie de secours.')) return;
       const s = restaurer(app.stockage);
       if (!s) {
@@ -42,19 +43,19 @@ export function encartRecuperation(app: App, rafraichir: () => void): HTMLElemen
       app.misDeCote = false;
       audio.jouer('etoile');
       rafraichir();
-    }, { 'data-recup-restaurer': '' }));
+    }, { 'data-recup-restaurer': '' }, 'petit'));
   }
-  actions.append(bouton('Exporter', 'btn-creme petit', () => {
+  actions.append(ligneCraie('Exporter', () => {
     message.textContent = telecharger(nomExport(), d.texte)
       ? 'Fichier enregistré dans tes téléchargements.'
       : 'Ce navigateur ne permet pas d’enregistrer le fichier.';
-  }, { 'data-recup-exporter': '' }));
-  actions.append(bouton('Oublier', 'btn-creme petit danger', () => {
+  }, { 'data-recup-exporter': '' }, 'petit'));
+  actions.append(ligneCraie('Oublier', () => {
     if (!window.confirm('Supprimer définitivement la sauvegarde mise de côté ?')) return;
     oublier(app.stockage);
     app.misDeCote = false;
     rafraichir();
-  }, { 'data-recup-oublier': '' }));
+  }, { 'data-recup-oublier': '' }, 'petit danger'));
   return h('section', { class: 'recup', 'data-recup': d.etat, 'aria-labelledby': 'recup-titre' },
     h('h3', { id: 'recup-titre', text: 'Sauvegarde mise de côté' }),
     h('p', { text: resume(d) }),

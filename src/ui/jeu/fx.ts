@@ -28,7 +28,7 @@ export class Effets {
     }
   }
 
-  etincelles(x: number, y: number, couleur = '#F5B82E', n = 10): void {
+  etincelles(x: number, y: number, couleur = '#F2A81D', n = 10): void {
     for (let i = 0; i < n; i++) {
       const el = h('i', { class: 'fx-etincelle' });
       const a = (Math.PI * 2 * i) / n + Math.random() * 0.4;

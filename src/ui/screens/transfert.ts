@@ -2,7 +2,8 @@ import { nomExport } from '../../core/save/recuperation';
 import { importer, lireImport, messageRefus, TAILLE_MAX_IMPORT, texteExport } from '../../core/save/transfert';
 import type { App } from '../app';
 import { audio } from '../audio';
-import { bouton, h } from '../dom';
+import { h } from '../dom';
+import { ligneCraie } from '../habillage/craie';
 import { telecharger } from './recuperation';
 
 /** Lit le texte d'un fichier choisi par le joueur (null si la lecture échoue). */
@@ -60,12 +61,12 @@ export function encartTransfert(app: App, rafraichir: () => void): HTMLElement {
     h('h3', { id: 'transfert-titre', text: 'Ma partie' }),
     h('p', { text: 'Garde une copie de ta partie dans un fichier, ou reprends-en une (autre appareil, autre navigateur).' }),
     h('div', { class: 'recup-actions' },
-      bouton('Exporter', 'btn-creme petit', () => {
+      ligneCraie('Exporter', () => {
         message.textContent = telecharger(nomExport(), texteExport(app.sauvegarde))
           ? 'Fichier enregistré dans tes téléchargements.'
           : 'Ce navigateur ne permet pas d’enregistrer le fichier.';
-      }, { 'data-transfert-exporter': '' }),
-      bouton('Importer', 'btn-creme petit', () => fichier.click(), { 'data-transfert-importer': '' })),
+      }, { 'data-transfert-exporter': '' }, 'petit'),
+      ligneCraie('Importer', () => fichier.click(), { 'data-transfert-importer': '' }, 'petit')),
     fichier,
     message);
 }

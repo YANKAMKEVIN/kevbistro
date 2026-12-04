@@ -14,8 +14,8 @@ export interface LieuDef {
 }
 
 export const LIEUX: readonly LieuDef[] = [
-  { id: 'toit', nom: 'Le Toit', sousTitre: 'Burgers sous les guirlandes', fond: 'fond_toit', comptoir: 'comptoir_toit', etoilesRequises: 0, couleur: '#D6381F', tempo: 112 },
-  { id: 'marche', nom: 'Le Marché flottant', sousTitre: 'Nouilles au fil de l’eau', fond: 'fond_marche', comptoir: 'comptoir_marche', etoilesRequises: 8, couleur: '#F5B82E', tempo: 98 },
+  { id: 'toit', nom: 'Le Toit', sousTitre: 'Burgers sous les guirlandes', fond: 'fond_toit', comptoir: 'comptoir_toit', etoilesRequises: 0, couleur: '#C0392B', tempo: 112 },
+  { id: 'marche', nom: 'Le Marché flottant', sousTitre: 'Nouilles au fil de l’eau', fond: 'fond_marche', comptoir: 'comptoir_marche', etoilesRequises: 8, couleur: '#F2A81D', tempo: 98 },
   { id: 'gare', nom: 'La Gare des Nuages', sousTitre: 'Crêpes au lever du jour', fond: 'fond_gare', comptoir: 'comptoir_gare', etoilesRequises: 18, couleur: '#3DBE8B', tempo: 124 },
 ];
 

@@ -2,7 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ecrire, sauvegardeNeuve, stockageMemoire } from '../src/core/save/sauvegarde';
 import type { Sauvegarde } from '../src/core/save/sauvegarde';
-import { bouton, h } from '../src/ui/dom';
+import { h } from '../src/ui/dom';
+import { ligneCraie } from '../src/ui/habillage/craie';
 import { App } from '../src/ui/app';
 import { modaleOuverte, ouvrirModale } from '../src/ui/modale';
 import { enModeClavier, suivreModeClavier } from '../src/ui/modeClavier';
@@ -35,7 +36,7 @@ describe('Fenêtre modale au clavier', () => {
   it('rôle dialog, titre lié, focus sur le premier bouton', async () => {
     const parent = h('div');
     document.body.append(parent);
-    const m = ouvrirModale(parent, h('div', {}, h('h2', { text: 'Pause' }), bouton('A', 'x', () => {}), bouton('B', 'x', () => {})));
+    const m = ouvrirModale(parent, h('div', {}, h('h2', { text: 'Pause' }), ligneCraie('A', () => {}), ligneCraie('B', () => {})));
     const boite = m.el.querySelector('.modale');
     expect(boite?.getAttribute('role')).toBe('dialog');
     expect(boite?.getAttribute('aria-modal')).toBe('true');
@@ -51,7 +52,7 @@ describe('Fenêtre modale au clavier', () => {
     const derriere = h('div', { role: 'button', tabindex: '0', text: 'cagette' });
     parent.append(derriere);
     document.body.append(parent);
-    const m = ouvrirModale(parent, h('div', {}, bouton('A', 'x', () => {}), bouton('B', 'x', () => {})));
+    const m = ouvrirModale(parent, h('div', {}, ligneCraie('A', () => {}), ligneCraie('B', () => {})));
     await image();
     const vus: string[] = [];
     for (let i = 0; i < 4; i++) {
@@ -76,8 +77,8 @@ describe('Fenêtre modale au clavier', () => {
     document.body.append(parent);
     const echapBas = vi.fn();
     const echapHaut = vi.fn();
-    const bas = ouvrirModale(parent, h('div', {}, bouton('bas', 'x', () => {})), '', { echap: echapBas });
-    const haut = ouvrirModale(parent, h('div', {}, bouton('haut', 'x', () => {})), '', { echap: echapHaut });
+    const bas = ouvrirModale(parent, h('div', {}, ligneCraie('bas', () => {})), '', { echap: echapBas });
+    const haut = ouvrirModale(parent, h('div', {}, ligneCraie('haut', () => {})), '', { echap: echapHaut });
     await image();
     touche('Escape');
     expect(echapHaut).toHaveBeenCalledTimes(1);
@@ -87,7 +88,7 @@ describe('Fenêtre modale au clavier', () => {
     expect(echapBas).toHaveBeenCalledTimes(1);
     bas.fermer();
     expect(modaleOuverte()).toBe(false);
-    const sansEchap = ouvrirModale(parent, h('div', {}, bouton('c', 'x', () => {})));
+    const sansEchap = ouvrirModale(parent, h('div', {}, ligneCraie('c', () => {})));
     expect(() => touche('Escape')).not.toThrow();
     expect(modaleOuverte()).toBe(true);
     sansEchap.fermer();
@@ -95,11 +96,11 @@ describe('Fenêtre modale au clavier', () => {
 
   it('à la fermeture : focus rendu à l’élément d’origine, voile inerte, fermer deux fois sans effet', async () => {
     const parent = h('div');
-    const origine = bouton('pause', 'x', () => {});
+    const origine = ligneCraie('pause', () => {});
     parent.append(origine);
     document.body.append(parent);
     origine.focus();
-    const m = ouvrirModale(parent, h('div', {}, bouton('Reprendre', 'x', () => {})));
+    const m = ouvrirModale(parent, h('div', {}, ligneCraie('Reprendre', () => {})));
     await image();
     expect(document.activeElement?.textContent).toBe('Reprendre');
     m.fermer();
@@ -174,7 +175,7 @@ describe('Navigation au clavier entre les écrans', () => {
     expect(a.route.ecran).toBe('carte');
   });
 
-  it('résultat : le focus va sur « Suivant »', () => {
+  it('résultat : le focus va sur « Service suivant »', () => {
     const a = demarrer(avancee());
     a.aller({ ecran: 'resultat', coupsDeFeu: 0, bilan: { niveauId: 'toit-1', reussi: true, etoiles: 3, score: 100, pieces: 50, servis: 6, partis: 0, meilleurCombo: 4, pourboires: 10, nouveauRecord: false } as never });
     expect(document.activeElement?.hasAttribute('data-suivant')).toBe(true);
@@ -186,7 +187,7 @@ describe('Fenêtre modale : touche maintenue', () => {
     const parent = h('div');
     document.body.append(parent);
     const echap = vi.fn();
-    const m = ouvrirModale(parent, h('div', {}, bouton('A', 'x', () => {})), '', { echap });
+    const m = ouvrirModale(parent, h('div', {}, ligneCraie('A', () => {})), '', { echap });
     await image();
     touche('Escape', { repeat: true });
     touche('Escape', { repeat: true });
@@ -215,7 +216,7 @@ describe('Au doigt : pas de focus imposé', () => {
     document.dispatchEvent(new Event('pointerdown', { bubbles: true }));
     a.aller({ ecran: 'carte', focus: 'toit-3' });
     expect(document.activeElement).toBe(document.body);
-    const m = ouvrirModale(a.scene, h('div', {}, bouton('A', 'x', () => {})));
+    const m = ouvrirModale(a.scene, h('div', {}, ligneCraie('A', () => {})));
     await image();
     expect(document.activeElement).toBe(document.body);
     // Le premier Tab entre quand même dans la fenêtre.

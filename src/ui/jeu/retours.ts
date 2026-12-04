@@ -52,12 +52,12 @@ export function creerRetours(ctx: ContexteRetours): (e: Evenement) => void {
         const s = vue.siege(e.siege);
         if (!s) break;
         fx.secouer(s, 'servi-anim');
-        // Le plat (ou la boisson) file de l'assiette jusqu'à la bulle du client.
+        // Le plat (ou la boisson) file de l'assiette jusqu'au ticket du client.
         const source = vue.element(selecteurCible(e.depuis));
         const visuel = source?.querySelector<HTMLElement>(e.depuis.startsWith('assiette:') ? '.assiette-plat .plat' : '.emp-objet .objet');
         if (source && visuel) {
           const de = vue.boite(visuel);
-          const vers = vue.centre(s.querySelector('.bulle') ?? s);
+          const vers = vue.centre(s.querySelector('.bon') ?? s);
           fx.envol(visuel, de, vers);
         }
         break;
@@ -71,10 +71,10 @@ export function creerRetours(ctx: ContexteRetours): (e: Evenement) => void {
           if (e.pourboire > 0) fx.texte(c.x, c.y - 80, `pourboire +${e.pourboire}`, 'pourboire');
           fx.pieces({ x: c.x, y: c.y - 60 }, vue.centre(vue.hudPieces), Math.min(8, 2 + Math.round(e.pourboire / 3)));
           // Le compteur « encaisse » quand les pièces y arrivent.
-          const pastille = vue.hudPieces.parentElement;
-          if (pastille) fx.plusTard(950, () => fx.secouer(pastille, 'encaisse'));
+          const compteur = vue.hudPieces.parentElement;
+          if (compteur) fx.plusTard(950, () => fx.secouer(compteur, 'encaisse'));
         }
-        if (e.combo >= 2) fx.banniere(`COMBO ×${e.combo}`, 'combo');
+        if (e.combo >= 2) fx.banniere(`Combo ×${e.combo}`, 'combo');
         if (p.coupDeFeu <= 0) fx.secouer(vue.flammeEl, 'nourrie');
         if (vib) vibrer(15);
         break;
@@ -103,7 +103,7 @@ export function creerRetours(ctx: ContexteRetours): (e: Evenement) => void {
         break;
       }
       case 'flammePleine': audio.jouer('flamme'); fx.banniere('La flamme est prête !', 'flamme'); break;
-      case 'coupDeFeu': audio.jouer('coupDeFeu'); fx.banniere('COUP DE FEU !', 'feu'); if (vib) vibrer(80); break;
+      case 'coupDeFeu': audio.jouer('coupDeFeu'); fx.banniere('Coup de feu !', 'feu'); if (vib) vibrer(80); break;
       case 'arrivee': audio.jouer('arrivee'); break;
       case 'fin': ctx.terminer(); break;
     }

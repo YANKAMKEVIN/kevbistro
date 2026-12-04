@@ -1,19 +1,26 @@
 :root {
-  --encre: #3b2418;
-  --encre-douce: #6b4a36;
-  --creme: #fff4e0;
-  --papier: #fffaf1;
-  /* Couleur d'action unique : assez sombre pour porter un texte blanc à 4,5:1 (4,7:1 mesuré). */
-  --tomate: #d6381f;
-  --tomate-fonce: #a92a16;
-  --moutarde: #f5b82e;
-  --moutarde-fonce: #c98a12;
+  /* Palette « ardoise du jour et nappe vichy » : quatre couleurs, plus leurs nuances de matière. */
+  --ardoise: #2b2b2b;
+  --ardoise-claire: #3d3d3b;
+  --nappe: #f7f1e3;
+  --craie: #f7f1e3;
+  --craie-douce: #d9d2c0;
+  /* Craie rouge : le rouge vichy éclairci pour rester lisible sur l'ardoise (5,7:1). */
+  --craie-rouge: #f08a7b;
+  --papier: #fbf7ec;
+  --papier-ombre: #e4dcc8;
+  /* Couleur d'action unique : le rouge vichy porte un texte blanc à 5,4:1. */
+  --vichy: #c0392b;
+  --vichy-fonce: #962d22;
+  --moutarde: #f2a81d;
+  --moutarde-fonce: #b87a08;
   --menthe: #3dbe8b;
   --menthe-fonce: #23936a;
-  --nuit: #23324f;
-  --nuit-fonce: #151f33;
-  --bois: #c98446;
-  --titre: 'Lilita One', 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --encre: #2b2b2b;
+  --encre-douce: #5a554c;
+  --bois: #7b4a25;
+  --bois-clair: #a86a38;
+  --titre: 'Lobster', 'Brush Script MT', cursive;
   --texte: 'Nunito', system-ui, sans-serif;
   color-scheme: light;
 }
@@ -24,7 +31,7 @@ html, body {
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: var(--nuit-fonce);
+  background: var(--ardoise);
   font-family: var(--texte);
   color: var(--encre);
   user-select: none;
@@ -37,16 +44,17 @@ img { -webkit-user-drag: none; user-select: none; }
 
 button { font: inherit; color: inherit; }
 
+/* Autour de la scène : la nappe du bistrot (le jeu est posé sur la table). */
 .cadre {
   position: fixed;
   inset: 0;
   overflow: hidden;
   /* encoche et barre d'accueil des iPhone : la scène tient dans la zone utile (src/ui/zone.ts) */
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
-  background:
-    radial-gradient(ellipse at 50% 40%, rgba(245, 184, 46, 0.16), transparent 60%),
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0 18px, transparent 18px 36px),
-    var(--nuit-fonce);
+  --carreau: 22px;
+  background-color: var(--nappe);
+  background-image: var(--vichy-motif);
+  background-size: calc(var(--carreau) * 2) calc(var(--carreau) * 2);
 }
 
 .scene {
@@ -58,13 +66,13 @@ button { font: inherit; color: inherit; }
   height: 1400px;
   transform: translate(-50%, -50%) scale(var(--echelle, 0.5));
   transform-origin: 50% 50%;
-  /* Côté minimal d'une zone de toucher, en px de scène : 45 px CSS à l'écran quelle que soit la réduction
-     (77 px de scène sur un Pixel 7, 90 sur un téléphone de 360 px, 95 sur un iPhone SE). */
-  --cible: calc(45px / var(--echelle, 0.5));
+  /* Côté minimal d'une zone de toucher, en px de scène : 48 px CSS à l'écran quelle que soit la réduction
+     (89 px de scène à 390 px de large, 96 sur un téléphone de 360 px, 105 sur un 360 × 640). */
+  --cible: calc(48px / var(--echelle, 0.5));
   overflow: hidden;
   border-radius: 6px;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
-  background: var(--nuit);
+  background: var(--ardoise);
   contain: layout paint;
 }
 
@@ -76,43 +84,46 @@ button { font: inherit; color: inherit; }
 .ecran.entree { opacity: 0; transform: scale(1.03); }
 .ecran.sortie { opacity: 0; pointer-events: none; }
 
-/* Écran de chargement (avant le JavaScript) */
+/* Écran de chargement (avant le JavaScript) : l'ardoise, le nom à la craie, un trait qui s'allonge. */
 #chargement {
   position: fixed;
   inset: 0;
   z-index: 100;
   display: grid;
   place-content: center;
-  justify-items: center;
-  gap: 22px;
-  background: radial-gradient(circle at 50% 40%, #33476e, var(--nuit-fonce));
-  color: var(--creme);
+  justify-items: start;
+  gap: 18px;
+  background-color: var(--ardoise);
+  background-image: var(--ardoise-poussiere);
+  color: var(--craie);
   font-family: system-ui, sans-serif;
   transition: opacity 0.5s ease;
 }
 #chargement.fini { opacity: 0; pointer-events: none; }
 .chargement-logo {
-  font: 900 56px/1 'Lilita One', system-ui, sans-serif;
-  letter-spacing: 2px;
-  color: var(--creme);
-  text-shadow: 0 5px 0 var(--encre);
+  font: 400 60px/1 'Lobster', cursive;
+  color: var(--craie);
+  transform: rotate(-3deg);
 }
 .chargement-logo span { color: var(--moutarde); }
 #chargement-barre {
   width: 240px;
-  height: 18px;
-  border-radius: 99px;
-  border: 3px solid var(--creme);
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(247, 241, 227, 0.18);
   overflow: hidden;
 }
 #chargement-barre i {
   display: block;
   height: 100%;
-  width: calc(var(--progres, 0) * 100%);
-  background: linear-gradient(90deg, var(--tomate), var(--moutarde));
-  transition: width 0.15s;
+  width: 100%;
+  border-radius: 3px;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--progres, 0));
+  background: var(--moutarde);
+  transition: transform 0.15s;
 }
-#chargement p { margin: 0; opacity: 0.75; font-weight: 700; }
+#chargement p { margin: 0; color: var(--craie-douce); font-weight: 700; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }

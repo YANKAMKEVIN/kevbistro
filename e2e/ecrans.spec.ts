@@ -39,7 +39,7 @@ function surveillerErreurs(page: Page): string[] {
 test('tous les écrans de menu, aller et retour', async ({ page }) => {
   const erreurs = surveillerErreurs(page);
   await ouvrirAvec(page, avancee());
-  await expect(page.locator('[data-jouer]')).toContainText('Reprendre');
+  await expect(page.locator('[data-jouer]')).toContainText(/Passer en cuisine.* · Service \d/);
   await expect(page.locator('.titre-stats')).toContainText('10');
 
   // Réglages depuis le titre, puis retour.
@@ -58,7 +58,7 @@ test('tous les écrans de menu, aller et retour', async ({ page }) => {
   await page.locator('[data-onglet="marche"]').click({ force: true });
   await expect(page.locator('[data-acheter="marche_deco"]')).toBeVisible();
   await page.locator('[data-acheter="marche_deco"]').click({ force: true });
-  await expect(page.locator('.ecran-boutique .pastille .hud-valeur')).toHaveText('520');
+  await expect(page.locator('.ecran-boutique .souche .hud-valeur')).toHaveText('520');
 
   // Carte : le Marché est ouvert, la Gare verrouillée.
   await page.locator('[data-carte]').click({ force: true });
@@ -127,7 +127,7 @@ test('onglet caché : la partie se met en pause toute seule', async ({ page }) =
 test('sauvegarde corrompue au démarrage : le jeu s’ouvre sur une partie neuve', async ({ page }) => {
   const erreurs = surveillerErreurs(page);
   await ouvrirAvec(page, '{"somme":"deadbeef","donnees":"{\\"pieces\\":99999}"');
-  await expect(page.locator('[data-jouer]')).toContainText('Ouvrir le bistrot');
+  await expect(page.locator('[data-jouer]')).toContainText('Premier service');
   const s = await page.evaluate(() => window.__kevbistro.sauvegarde());
   expect(s.pieces).toBe(0);
   expect(erreurs).toEqual([]);

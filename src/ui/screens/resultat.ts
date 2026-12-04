@@ -5,7 +5,10 @@ import { niveauDebloque } from '../../core/save/progression';
 import type { App, Ecran, Route } from '../app';
 import { url } from '../assets';
 import { audio } from '../audio';
-import { bouton, h } from '../dom';
+import { h } from '../dom';
+import { ardoise, ligneCarte } from '../habillage/ardoise';
+import { ligneCraie } from '../habillage/craie';
+import { piqueNotes, ticket } from '../habillage/ticket';
 
 /** Écart entre deux éléments du bilan, qui arrivent en file (le même que `--i * .3s` dans le CSS). */
 const PAS_FILE = 300;
@@ -28,8 +31,7 @@ export function ecranResultat(app: App, route: Route): Ecran {
   };
   const compteur = h('span', { class: 'resultat-pieces-valeur', text: '0' });
   const etoiles = [1, 2, 3].map((k) => enFile(h('img', { class: `grande-etoile e${k}`, src: url(k <= b.etoiles ? 'etoile' : 'etoile_vide'), alt: '' }), k));
-  const ligne = (icone: string, texte: string, valeur: string): HTMLElement =>
-    h('li', {}, h('img', { src: url(icone), alt: '' }), h('span', { text: texte }), h('b', { text: valeur }));
+  const ligne = (icone: string, texte: string, valeur: string): HTMLElement => ligneCarte(texte, valeur, url(icone));
   const rangPieces = b.reussi ? 5 : 2;
 
   const allerCarte = (): void => app.aller({ ecran: 'carte', focus: suivant?.id ?? b.niveauId });
@@ -37,20 +39,19 @@ export function ecranResultat(app: App, route: Route): Ecran {
   const principal = { 'data-focus-initial': '' };
   // Un seul bouton d'action : la suite après une réussite, la relance en un toucher après un échec.
   const action = !b.reussi
-    ? bouton('Rejouer', 'btn-rouge principal', rejouer, { 'data-rejouer': '', ...principal })
+    ? ticket('Refaire le service', rejouer, { 'data-rejouer': '', ...principal }, { classe: 'principal', detail: `${lieu(def.venue).nom} · Service ${def.numero}` })
     : suivant && suivantOuvert
-      ? bouton('Suivant', 'btn-rouge principal', () => app.aller({ ecran: 'jeu', niveau: suivant.id }), { 'data-suivant': '', ...principal })
-      : bouton('Carte', 'btn-rouge principal', allerCarte, { 'data-carte': '', ...principal });
+      ? ticket('Service suivant', () => app.aller({ ecran: 'jeu', niveau: suivant.id }), { 'data-suivant': '', ...principal }, { classe: 'principal', detail: `${lieu(suivant.venue).nom} · Service ${suivant.numero}` })
+      : ticket('Voir la carte', allerCarte, { 'data-carte': '', ...principal }, { classe: 'principal' });
   const discrets = h('div', { class: 'resultat-discrets' },
-    b.reussi ? bouton('Rejouer', 'btn-creme petit', rejouer, { 'data-rejouer': '' }) : null,
-    b.reussi ? null : bouton('Carte', 'btn-creme petit', allerCarte, { 'data-carte': '' }),
-    bouton('Boutique', 'btn-creme petit', () => app.aller({ ecran: 'boutique', lieu: def.venue }), { 'data-boutique': '' }));
+    b.reussi ? ligneCraie('Rejouer', rejouer, { 'data-rejouer': '' }) : null,
+    b.reussi ? null : ligneCraie('Carte', allerCarte, { 'data-carte': '' }),
+    ligneCraie('Boutique', () => app.aller({ ecran: 'boutique', lieu: def.venue }), { 'data-boutique': '' }));
 
-  const el = h('div', { class: `ecran-resultat lieu-${def.venue} ${b.reussi ? 'reussi' : 'rate'}` },
-    h('img', { class: 'resultat-fond', src: url(lieu(def.venue).fond), alt: '' }),
-    h('div', { class: 'carte-menu', 'data-resultat': String(b.etoiles) },
-      enFile(h('div', { class: 'carte-menu-titre', 'data-titre-bilan': '', text: titreBilan(app.sauvegarde.stats.parties, b) }), 0),
-      h('div', { class: 'carte-menu-sous', text: `${lieu(def.venue).nom} · ${def.titre}` }),
+  // L'addition : un long ticket de caisse planté sur le pique-notes, posé sur la nappe.
+  const addition = h('div', { class: 'addition papier', 'data-resultat': String(b.etoiles) },
+      enFile(h('h1', { class: 'addition-titre', 'data-titre-bilan': '', text: titreBilan(app.sauvegarde.stats.parties, b) }), 0),
+      h('div', { class: 'addition-sous', text: `${lieu(def.venue).nom} · ${def.titre}` }),
       b.reussi ? h('div', { class: 'resultat-etoiles', role: 'img', 'aria-label': `${b.etoiles} étoile${b.etoiles > 1 ? 's' : ''} sur 3` }, ...etoiles) : null,
       enFile(h('p', { class: 'resultat-phrase', 'data-phrase': '' },
         raison ? h('img', { src: url(raison === 'ferme' ? 'coeur_brise' : 'pieces'), alt: '' }) : null,
@@ -63,10 +64,10 @@ export function ecranResultat(app: App, route: Route): Ecran {
         ligne('coeur_brise', 'Clients partis', String(b.perdus)),
         ligne('flamme', 'Coups de feu', String(route.coupsDeFeu))), 5) : null,
       // La prochaine récompense arrive en dernier.
-      enFile(h('p', { class: `resultat-prochain${b.reussi ? '' : ' conseil'}`, 'data-prochain': '', text: prochaineRecompense(b, def, app.sauvegarde) }), b.reussi ? 6 : 3),
-      h('div', { class: 'resultat-actions' }, action, discrets),
-    ),
-  );
+      enFile(h('p', { class: `resultat-prochain${b.reussi ? '' : ' conseil'}`, 'data-prochain': '', text: prochaineRecompense(b, def, app.sauvegarde) }), b.reussi ? 6 : 3));
+  const el = h('div', { class: `ecran-resultat nappe lieu-${def.venue} ${b.reussi ? 'reussi' : 'rate'}` },
+    piqueNotes(addition, 'addition-pique'),
+    ardoise({ class: 'resultat-actions' }, action, discrets));
 
   audio.jouer(b.reussi ? 'victoire' : 'defaite');
   const minuteurs: number[] = [];

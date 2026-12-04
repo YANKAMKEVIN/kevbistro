@@ -1,160 +1,186 @@
-/* ——— Logo ——— */
-.logo { position: absolute; top: 70px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; animation: logo-entree 0.9s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
-.logo-toque img { width: 150px; height: 150px; object-fit: contain; margin-bottom: -40px; transform: rotate(-10deg); filter: drop-shadow(0 6px 0 rgba(59, 36, 24, 0.4)); animation: flotte 3s ease-in-out infinite; }
-.logo-mot { display: flex; align-items: baseline; font: 400 132px/0.9 var(--titre); letter-spacing: 2px; transform: rotate(-4deg); }
-.logo-mot span { -webkit-text-stroke: 10px var(--encre); paint-order: stroke fill; text-shadow: 0 12px 0 var(--encre); }
-.logo-kev { color: var(--moutarde); }
-.logo-bistro { color: var(--creme); }
-.logo-ruban { margin-top: 14px; padding: 10px 46px 14px; background: var(--tomate); border: 5px solid var(--encre); border-radius: 12px; box-shadow: 0 7px 0 var(--encre); transform: rotate(-4deg); position: relative; }
-.logo-ruban::before, .logo-ruban::after { content: ''; position: absolute; top: 14px; width: 40px; height: 100%; background: var(--tomate-fonce); border: 5px solid var(--encre); z-index: -1; }
-.logo-ruban::before { left: -30px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 35% 50%); }
-.logo-ruban::after { right: -30px; clip-path: polygon(0 0, 100% 0, 65% 50%, 100% 100%, 0 100%); }
-.logo-ruban span { font: 400 40px/1 var(--titre); color: #fff; letter-spacing: 3px; text-shadow: 0 3px 0 var(--encre); text-transform: uppercase; }
-@keyframes logo-entree { from { transform: translateY(-80px) scale(0.6); opacity: 0; } }
-@keyframes flotte { 0%, 100% { transform: rotate(-10deg) translateY(0); } 50% { transform: rotate(-6deg) translateY(-10px); } }
+/* ——— Écran titre : l'illustration en haut, l'enseigne suspendue, puis la table du bistrot ——— */
+.ecran-titre { background: var(--ardoise); }
+.titre-illustration { position: absolute; left: 0; top: 0; width: 720px; height: 990px; object-fit: cover; object-position: 50% 42%; }
 
-/* ——— Écran titre ——— */
-.ecran-titre { background: var(--nuit); }
-.titre-illustration { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; animation: zoom-lent 18s ease-in-out infinite alternate; }
-.titre-degrade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(35, 50, 79, 0.55) 0%, transparent 32%, transparent 62%, rgba(21, 31, 51, 0.85) 100%); }
-/* Le bouton principal (120 px de haut) est centré à 1080 px de la scène : entre 72 et 79 % de la hauteur
-   de l'écran, que la scène le remplisse (360 × 640) ou qu'elle soit encadrée (412 × 915). */
-.titre-actions { position: absolute; left: 0; right: 0; top: 1020px; display: flex; flex-direction: column; align-items: center; gap: 22px; }
-.titre-stats { position: absolute; left: 0; right: 0; bottom: calc(100% + 22px); display: flex; justify-content: center; gap: 18px; }
-.titre-prochain { margin: -4px 0 0; padding: 6px 24px 7px; border-radius: 99px; background: rgba(21, 31, 51, 0.82); color: var(--creme); font: 800 24px/1.2 var(--texte); }
-.titre-stats span { display: inline-flex; align-items: center; gap: 8px; padding: 6px 20px 6px 8px; border-radius: 99px; background: rgba(21, 31, 51, 0.7); color: var(--creme); font: 400 32px var(--titre); }
-.titre-stats img { width: 44px; height: 44px; object-fit: contain; }
-.titre-bas { display: flex; gap: 18px; }
-.ecran-titre .credits { position: absolute; bottom: 30px; left: 0; right: 0; color: var(--creme); opacity: 0.9; }
-@keyframes zoom-lent { from { transform: scale(1); } to { transform: scale(1.06); } }
+/* Enseigne : une ardoise suspendue à deux ficelles, penchée, dans le coin gauche. */
+.enseigne { position: absolute; left: 34px; top: 0; width: 456px; transform-origin: 50% 0; transform: rotate(-3deg); animation: enseigne-pose 0.7s cubic-bezier(0.2, 1.3, 0.4, 1) backwards; }
+@keyframes enseigne-pose { from { transform: rotate(-9deg) translateY(-40px); opacity: 0; } }
+.enseigne-ficelles { position: absolute; left: 70px; right: 70px; top: -20px; height: 78px; border-left: 4px solid var(--papier-ombre); border-right: 4px solid var(--papier-ombre); }
+.enseigne-ardoise { margin-top: 54px; padding: 20px 30px 26px; display: flex; flex-direction: column; align-items: flex-start; }
+.enseigne-nom { margin: 0; font: 400 108px/1 var(--titre); color: var(--craie); white-space: nowrap; }
+.enseigne-kev { color: var(--moutarde); }
+.enseigne-devise { position: relative; margin: 6px 0 0 6px; padding-bottom: 14px; font: 800 25px/1.2 var(--texte); letter-spacing: 6px; text-transform: uppercase; color: var(--craie); }
+.enseigne-devise .trait-craie { position: absolute; left: -4px; bottom: 0; width: calc(100% + 4px); color: var(--moutarde); }
+.enseigne-toque { position: absolute; right: -44px; top: 4px; width: 128px; height: 128px; object-fit: contain; transform: rotate(16deg); }
+
+/* La table : la nappe remonte sur l'illustration ; le pique-notes au centre, l'ardoise du jour en bas. */
+.titre-table { position: absolute; left: 0; right: 0; top: 948px; bottom: 0; display: flex; flex-direction: column; align-items: center; box-shadow: 0 -10px 0 rgba(43, 43, 43, 0.28), 0 -3px 0 var(--papier); }
+/* Le ticket principal (150 px de haut) est centré vers 1090 px de la scène : sous le pouce. */
+.titre-pique { margin-top: 64px; }
+.titre-ardoise { position: absolute; left: 30px; right: 30px; bottom: 22px; padding: 4px 18px 10px; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 14px; transform: rotate(0.6deg); }
+.titre-bas { grid-row: 1; grid-column: 1 / -1; display: flex; justify-content: space-around; align-items: center; min-height: 92px; }
+.titre-stats { grid-row: 2; grid-column: 1; display: flex; gap: 18px; margin: 0; }
+.titre-stats span { display: inline-flex; align-items: center; gap: 6px; color: var(--craie); font: 900 26px/1 var(--texte); font-variant-numeric: tabular-nums; }
+.titre-stats img { width: 32px; height: 32px; object-fit: contain; }
+.titre-ardoise .credits { grid-row: 2; grid-column: 2; text-align: right; }
+/* Partie neuve : pas de compteurs, la signature est centrée. */
+.titre-ardoise nav:first-child + .credits { grid-column: 1 / -1; text-align: center; }
+
+/* ——— Barre du haut (carte, boutique) : la réglette et ses souches ——— */
+.barre-haut { position: absolute; top: 0; left: 0; right: 0; z-index: 5; display: flex; align-items: center; gap: 16px; padding: 24px 26px 20px; }
+.ecran-carte .barre-haut { background-color: var(--ardoise); background-image: var(--ardoise-poussiere); border-bottom: 8px solid var(--bois); box-shadow: 0 2px 0 #5a3418, 0 12px 18px -8px rgba(0, 0, 0, 0.6); }
+.ecran-carte .barre-haut .btn { margin-left: auto; }
 
 /* ——— Carte ——— */
-.ecran-carte { background: #f3dfb9; }
-.carte-fond { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(0.85) brightness(0.9); }
-.ecran-carte::before { content: ''; position: absolute; inset: 0; z-index: 0; background: radial-gradient(ellipse at 50% 50%, rgba(255, 244, 224, 0.15), rgba(35, 50, 79, 0.35)); pointer-events: none; }
+.ecran-carte { background: var(--ardoise); }
+.carte-fond { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ecran-carte::before { content: ''; position: absolute; inset: 0; z-index: 0; background: rgba(43, 43, 43, 0.16); pointer-events: none; }
 .carte-chemin { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.chemin-ombre { fill: none; stroke: rgba(59, 36, 24, 0.75); stroke-width: 30; stroke-linecap: round; }
-.chemin-trace { fill: none; stroke: #fff4e0; stroke-width: 14; stroke-linecap: round; stroke-dasharray: 0.1 30; }
-.barre-haut { position: absolute; top: 0; left: 0; right: 0; z-index: 5; display: flex; align-items: center; gap: 16px; padding: 30px 28px 26px; background: linear-gradient(180deg, rgba(21, 31, 51, 0.65), transparent); }
-.barre-haut h1 { flex: 1; margin: 0; font: 400 54px var(--titre); color: var(--creme); text-shadow: 0 5px 0 var(--encre); }
-.ecran-carte .barre-haut .btn { margin-left: auto; }
+/* Le chemin : des pointillés de craie sur un trait d'ardoise. */
+.chemin-ombre { fill: none; stroke: rgba(43, 43, 43, 0.8); stroke-width: 26; stroke-linecap: round; }
+.chemin-trace { fill: none; stroke: var(--craie); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 0.1 26; }
+/* Étape : une ardoisine de table, le numéro à la craie, soulignée de la couleur du lieu. */
 .etape {
   position: absolute;
-  width: 104px;
-  height: 104px;
-  margin: -52px 0 0 -52px;
-  border-radius: 50%;
-  border: 6px solid var(--encre);
-  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.6), transparent 45%), var(--couleur-etape, var(--tomate));
-  box-shadow: inset 0 -8px 0 rgba(0, 0, 0, 0.18), 0 8px 0 var(--encre);
+  width: 100px;
+  height: 100px;
+  margin: -50px 0 0 -50px;
+  padding: 0 0 8px;
+  border: 7px solid var(--bois);
+  border-radius: 6px;
+  background-color: var(--ardoise);
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.5), inset 0 -9px 0 -1px var(--couleur-etape, var(--vichy)), 0 0 0 3px var(--papier), 0 10px 14px -6px rgba(0, 0, 0, 0.7);
   cursor: pointer;
+  transform: rotate(-3deg);
   transition: transform 0.12s;
-  padding: 0;
 }
-.etape.lieu-toit { --couleur-etape: var(--tomate); }
+.etape:nth-of-type(2n) { transform: rotate(2.5deg); }
+.etape::before { content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max(100%, var(--cible)); height: max(100%, var(--cible)); }
+.etape.lieu-toit { --couleur-etape: var(--vichy); }
 .etape.lieu-marche { --couleur-etape: var(--moutarde); }
 .etape.lieu-gare { --couleur-etape: var(--menthe); }
-.etape:active { transform: translateY(6px); box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.18), 0 2px 0 var(--encre); }
-.etape.fermee { background: #b8ab98; cursor: default; box-shadow: 0 6px 0 var(--encre); }
-.etape-num { font: 400 52px/1 var(--titre); color: #fff; text-shadow: 0 4px 0 var(--encre); -webkit-text-stroke: 3px var(--encre); paint-order: stroke fill; }
-.etape-cadenas { width: 56px; height: 56px; object-fit: contain; }
-.etape-etoiles { position: absolute; left: 50%; bottom: -34px; transform: translateX(-50%); display: flex; gap: 0; }
-.etape-etoiles img { width: 40px; height: 40px; object-fit: contain; filter: drop-shadow(0 2px 0 var(--encre)); }
+.etape:active { transform: translateY(5px) rotate(-3deg); }
+.etape.fermee { --couleur-etape: #6a6a66; cursor: default; opacity: 0.92; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.5), 0 0 0 3px var(--papier-ombre), 0 8px 12px -6px rgba(0, 0, 0, 0.7); }
+.etape-num { font: 900 50px/1 var(--texte); color: var(--craie); }
+.etape-cadenas { width: 50px; height: 50px; margin-top: 6px; object-fit: contain; }
+.etape-etoiles { position: absolute; left: 50%; bottom: -38px; transform: translateX(-50%); display: flex; gap: 0; }
+.etape-etoiles img { width: 36px; height: 36px; object-fit: contain; }
 .etape-etoiles img:nth-child(2) { margin-top: 8px; }
 .etape.fermee .etape-etoiles { display: none; }
 .etape.focus { animation: rebond-etape 1s ease-in-out infinite; z-index: 2; }
-.etape.focus::before { content: ''; position: absolute; inset: -22px; border-radius: 50%; border: 6px solid #fff; opacity: 0.8; animation: onde 1.4s ease-out infinite; }
-@keyframes rebond-etape { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
-@keyframes onde { from { transform: scale(0.8); opacity: 0.9; } to { transform: scale(1.4); opacity: 0; } }
-.panneau-lieu { position: absolute; left: 50%; z-index: 1; min-width: 380px; padding: 8px 34px 10px; transform: translate(-50%, -50%) rotate(-1.5deg); border: 5px solid var(--encre); border-radius: 18px; background: var(--couleur); box-shadow: 0 7px 0 var(--encre); display: flex; flex-direction: column; align-items: center; text-align: center; }
-.panneau-lieu b { font: 400 36px/1.05 var(--titre); color: #fff; -webkit-text-stroke: 3px var(--encre); paint-order: stroke fill; text-shadow: 0 3px 0 var(--encre); }
-.panneau-lieu small { font: 800 19px var(--texte); color: var(--encre); }
-.panneau-lieu.ferme { filter: grayscale(0.8); opacity: 0.85; }
+.etape.focus::after { content: ''; position: absolute; inset: -22px; border-radius: 10px; border: 5px dashed var(--craie); animation: onde 1.4s ease-out infinite; }
+@keyframes rebond-etape { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-12px) rotate(-3deg); } }
+@keyframes onde { from { transform: scale(0.85); opacity: 0.95; } to { transform: scale(1.25); opacity: 0; } }
+/* Panneau de lieu : une étiquette de papier, le nom en Lobster, un liseré de la couleur du lieu. */
+.panneau-lieu { --dent: 7px; position: absolute; left: 50%; z-index: 1; min-width: 380px; padding: 10px 30px 8px; transform: translate(-50%, -50%) rotate(-1.5deg); background-color: var(--papier); box-shadow: inset 0 7px 0 var(--couleur), 0 12px 16px -10px rgba(0, 0, 0, 0.7); display: flex; flex-direction: column; align-items: center; text-align: center; }
+.panneau-lieu b { margin-top: 6px; font: 400 40px/1.1 var(--titre); color: var(--encre); }
+.panneau-lieu small { font: 800 19px var(--texte); color: var(--encre-douce); }
+.panneau-lieu.ferme { background-color: var(--papier-ombre); --papier: var(--papier-ombre); box-shadow: inset 0 7px 0 #8a8a85, 0 12px 16px -10px rgba(0, 0, 0, 0.7); }
 
-/* ——— Résultat ——— */
-.ecran-resultat, .ecran-reglages { display: grid; place-items: center; background: var(--nuit); }
-/* Le bilan est calé sur le bas : quel que soit le nombre de lignes, son bouton d'action reste centré
+/* ——— Résultat : l'addition, plantée sur le pique-notes ——— */
+.ecran-resultat, .ecran-reglages { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+/* Le bilan est calé sur le bas : quel que soit le nombre de lignes, son ticket d'action reste centré
    vers 1080 px de la scène, sous le pouce (entre 72 et 79 % de la hauteur de l'écran). */
-.ecran-resultat { place-items: end center; padding-bottom: 124px; }
-.resultat-fond { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(6px) brightness(0.6); transform: scale(1.08); }
-.resultat-etoiles { display: flex; align-items: flex-end; gap: 4px; margin: 6px 0 -8px; }
+.ecran-resultat { justify-content: flex-end; gap: 30px; padding-bottom: 150px; }
+.addition-pique .pique-balance { transform-origin: 50% 24px; animation-name: addition-balance; }
+@keyframes addition-balance { 0%, 58%, 100% { transform: rotate(0deg); } 66% { transform: rotate(0.7deg); } 74% { transform: rotate(-0.5deg); } 82% { transform: rotate(0.3deg); } 90% { transform: rotate(-0.1deg); } }
+.addition { --dent: 11px; width: 600px; padding: 44px 40px 18px; display: flex; flex-direction: column; align-items: center; gap: 11px; box-shadow: 0 18px 26px -14px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(43, 43, 43, 0.08), inset 0 7px 0 var(--vichy); }
+.addition-titre { margin: 0; font: 400 56px/1.05 var(--titre); color: var(--vichy); text-align: center; }
+.ecran-resultat.rate .addition-titre { color: var(--encre); }
+.addition-sous { width: 100%; padding-bottom: 12px; border-bottom: 3px dashed rgba(43, 43, 43, 0.45); text-align: center; font: 800 21px/1.2 var(--texte); letter-spacing: 2px; text-transform: uppercase; color: var(--encre-douce); }
+.resultat-etoiles { display: flex; align-items: flex-end; gap: 4px; margin: 0 0 -6px; }
 /* Le bilan arrive en file : chaque élément entre 300 ms après le précédent (--i est son rang), la prochaine
    récompense en dernier. Les boutons, eux, sont là tout de suite : la célébration ne bloque jamais la main. */
 .en-file { animation: file-entree 0.4s calc(var(--i, 0) * 0.3s) cubic-bezier(0.2, 1.4, 0.4, 1) both; }
 @keyframes file-entree { from { opacity: 0; transform: translateY(26px) scale(0.92); } }
-.grande-etoile { width: 132px; height: 132px; object-fit: contain; filter: drop-shadow(0 6px 0 var(--encre)); }
-.grande-etoile.e2 { width: 166px; height: 166px; margin-bottom: 22px; }
+.grande-etoile { width: 104px; height: 104px; object-fit: contain; }
+.grande-etoile.e2 { width: 130px; height: 130px; margin-bottom: 16px; }
 .grande-etoile.en-file { animation: etoile-pop 0.45s calc(var(--i, 0) * 0.3s) cubic-bezier(0.2, 1.8, 0.4, 1) both; }
 @keyframes etoile-pop { from { opacity: 0; transform: scale(0.2) rotate(-40deg); } }
 @media (prefers-reduced-motion: reduce) { .en-file, .grande-etoile.en-file { animation-delay: 0s; } }
-.resultat-phrase { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0; text-align: center; font: 800 26px/1.25 var(--texte); color: var(--encre); }
+.resultat-phrase { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0; text-align: center; font: 800 25px/1.25 var(--texte); color: var(--encre); }
 .resultat-phrase img { flex: none; width: 56px; height: 56px; object-fit: contain; }
-.resultat-prochain { margin: 0; padding: 10px 22px 12px; border-radius: 18px; border: 3px dashed var(--bois); background: #fff3d6; text-align: center; font: 800 23px/1.25 var(--texte); color: var(--encre); }
-.resultat-pieces { display: flex; align-items: center; gap: 12px; margin: -6px 0; font: 400 68px/1 var(--titre); color: var(--moutarde-fonce); -webkit-text-stroke: 4px var(--encre); paint-order: stroke fill; }
-.resultat-pieces img { width: 80px; height: 80px; object-fit: contain; }
-.resultat-stats { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 6px; }
-.resultat-stats li { display: flex; align-items: center; gap: 14px; padding: 5px 18px; border-radius: 16px; background: rgba(201, 132, 70, 0.12); font: 800 25px var(--texte); }
-.resultat-stats li img { width: 40px; height: 40px; object-fit: contain; }
-.resultat-stats li span { flex: 1; }
-.resultat-stats li b { font: 400 30px var(--titre); }
-.resultat-actions { display: flex; flex-direction: column; align-items: center; gap: 24px; width: 100%; margin-top: 6px; }
-.resultat-actions .principal { min-width: 540px; font-size: 44px; border-radius: 34px; }
-.resultat-discrets { display: flex; justify-content: center; gap: 18px; }
-.ecran-resultat.rate .carte-menu-titre { background: var(--nuit); }
+.resultat-prochain { margin: 0; width: 100%; padding: 10px 18px 12px; border: 3px dashed rgba(43, 43, 43, 0.5); text-align: center; font: 800 22px/1.25 var(--texte); color: var(--encre); }
+/* Le total encaissé : la ligne forte de l'addition. */
+.resultat-pieces { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; padding: 6px 0; border-top: 4px double rgba(43, 43, 43, 0.6); border-bottom: 4px double rgba(43, 43, 43, 0.6); font: 900 58px/1 var(--texte); color: var(--encre); font-variant-numeric: tabular-nums; }
+.resultat-pieces img { width: 62px; height: 62px; object-fit: contain; }
+.resultat-stats { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 4px; }
+.resultat-actions { width: 640px; padding: 52px 24px 2px; display: flex; flex-direction: column; align-items: center; gap: 10px; transform: rotate(-0.6deg); }
+.resultat-discrets { display: flex; justify-content: center; gap: 46px; }
+.resultat-discrets .btn-craie { min-width: 150px; }
 
-/* ——— Boutique ——— */
-.ecran-boutique { background: radial-gradient(circle at 50% 0%, #3a5180, var(--nuit) 60%); display: flex; flex-direction: column; }
-.ecran-boutique .barre-haut { position: relative; background: none; }
-.boutique-intro { margin: 0 40px 20px; color: var(--creme); font: 700 24px var(--texte); opacity: 0.85; }
-.onglets { display: flex; gap: 10px; padding: 0 28px; }
-.onglet { position: relative; flex: 1; min-height: 72px; border: 5px solid var(--encre); border-bottom: none; border-radius: 22px 22px 0 0; background: #e9dcc4; font: 400 25px/1 var(--titre); cursor: pointer; padding: 6px; }
-.onglet.actif { background: var(--papier); box-shadow: inset 0 10px 0 var(--couleur); }
+/* ——— Boutique : la réglette en haut, puis la grande ardoise des fournitures ——— */
+.ecran-boutique { display: flex; flex-direction: column; padding: 0 22px 26px; }
+.ecran-boutique .barre-haut { position: relative; justify-content: space-between; padding: 26px 12px 18px; }
+.boutique-ardoise { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 20px 22px 6px; }
+.boutique-ardoise .ardoise-titre { font-size: 60px; }
+.boutique-intro { margin: 12px 4px 8px; color: var(--craie-douce); font: 700 23px/1.3 var(--texte); }
+.onglets { display: flex; gap: 8px; border-bottom: 3px dashed rgba(247, 241, 227, 0.4); }
+.onglet { position: relative; flex: 1; min-height: 82px; padding: 6px 4px 18px; border: 0; background: none; color: var(--craie-douce); font: 800 24px/1.1 var(--texte); cursor: pointer; }
+.onglet.actif { color: var(--craie); }
+.onglet .trait-craie { position: absolute; left: 10px; bottom: 6px; width: calc(100% - 20px); height: 10px; color: var(--moutarde); }
 .onglet:disabled { opacity: 0.45; cursor: default; }
-.boutique-liste { flex: 1; margin: 0 28px; padding: 22px 20px; border: 5px solid var(--encre); border-radius: 0 0 30px 30px; background: var(--papier); display: flex; flex-direction: column; gap: 16px; overflow-y: auto; }
-.amelioration { display: flex; align-items: center; gap: 18px; padding: 14px 16px; border: 4px solid var(--encre); border-radius: 24px; background: #fff; box-shadow: 0 5px 0 var(--encre); }
-.amelioration-icone { flex: none; width: 104px; height: 104px; display: grid; place-items: center; border-radius: 20px; background: radial-gradient(circle, #fff3d6, #f6dfb1); }
-.amelioration-icone img { width: 90px; height: 90px; object-fit: contain; }
+/* Onglets : prolongés vers le haut seulement (le bas touche la liste). */
+.onglet::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; top: min(-10px, 100% - var(--cible)); }
+.boutique-liste { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; }
+.amelioration { display: flex; align-items: center; gap: 16px; padding: 13px 4px 15px; border-bottom: 3px dashed rgba(247, 241, 227, 0.28); }
+.amelioration:last-child { border-bottom: 0; }
+/* L'icône est posée sur un rond de papier (sous-verre). */
+.amelioration-icone { flex: none; width: 100px; height: 100px; display: grid; place-items: center; border-radius: 50%; background: var(--papier); box-shadow: inset 0 0 0 5px var(--papier), inset 0 0 0 8px rgba(192, 57, 43, 0.5); }
+.amelioration-icone img { width: 76px; height: 76px; object-fit: contain; }
 .amelioration-texte { flex: 1; display: flex; flex-direction: column; gap: 4px; }
-.amelioration-texte b { font: 400 30px/1.05 var(--titre); }
-.amelioration-texte small { font: 700 20px/1.2 var(--texte); color: var(--encre-douce); }
-.pips { display: flex; gap: 6px; margin-top: 4px; }
-.pips i { width: 26px; height: 12px; border-radius: 99px; border: 3px solid var(--encre); background: #eadfcd; }
-/* Palier acquis : vert ET marqué d'un point (jamais la couleur seule). */
-.pips i.on { position: relative; background: var(--menthe); }
+.amelioration-texte b { font: 800 28px/1.1 var(--texte); color: var(--craie); }
+.amelioration-texte small { font: 700 20px/1.2 var(--texte); color: var(--craie-douce); }
+/* Paliers : des bâtons de craie. Acquis : plein, moutarde ET marqué d'un point (jamais la couleur seule). */
+.pips { display: flex; gap: 7px; margin-top: 4px; }
+.pips i { width: 28px; height: 14px; border-radius: 3px; border: 3px solid var(--craie-douce); background: none; }
+.pips i.on { position: relative; border-color: var(--moutarde); background: var(--moutarde); }
 .pips i.on::after { content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--encre); }
-.amelioration .prix { min-height: 66px; padding: 0 16px; font-size: 30px; border-radius: 22px; }
-.amelioration .prix img { width: 34px; height: 34px; }
-.badge-max { padding: 14px 20px; border-radius: 18px; background: var(--menthe); color: var(--encre); font: 400 28px var(--titre); border: 4px solid var(--encre); }
-.boutique-pied { padding: 26px; display: flex; justify-content: center; }
+.badge-max { flex: none; padding: 10px 16px; border: 4px solid var(--encre); border-radius: 4px; background: var(--menthe); color: var(--encre); font: 900 26px/1 var(--texte); letter-spacing: 2px; transform: rotate(-6deg); }
+.boutique-pied { display: flex; justify-content: center; padding-top: 2px; border-top: 3px dashed rgba(247, 241, 227, 0.4); }
 
 /* ——— Réglages ——— */
-.ecran-reglages .carte-menu { gap: 26px; }
+/* Ardoise posée droite : les lignes des cases à cocher se touchent au pixel près (voir .reglage). */
+.panneau-reglages { width: 640px; padding: 30px 38px 16px; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.panneau-reglages .resultat-stats { color: var(--craie); gap: 6px; }
+.reglages-pied { display: flex; justify-content: space-between; align-items: center; width: 100%; }
 
-/* ——— Fiche d'introduction de niveau ——— */
-.intro-niveau { width: 640px; padding: 36px 36px 40px; border: 6px solid var(--encre); border-radius: 40px; background: var(--papier); box-shadow: 0 14px 0 var(--encre); display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
-.intro-lieu { padding: 6px 22px; border-radius: 99px; background: var(--nuit); color: var(--creme); font: 800 22px var(--texte); letter-spacing: 1px; text-transform: uppercase; }
-.intro-niveau h2 { margin: 0; font: 400 60px/1 var(--titre); color: var(--tomate); -webkit-text-stroke: 3px var(--encre); paint-order: stroke fill; text-shadow: 0 5px 0 var(--encre); }
-.intro-niveau p { margin: 0; font: 700 25px/1.35 var(--texte); }
+/* ——— Ardoise du jour (fiche d'introduction de niveau) ——— */
+.intro-niveau { width: 650px; padding: 30px 36px 40px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; transform: rotate(-0.6deg); }
+.intro-entete, .intro-menu { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
+.intro-pique { margin-top: 50px; }
+.intro-niveau .ardoise-titre { font-size: 64px; }
+.intro-texte { margin: 0; align-self: flex-start; text-align: left; font: 700 25px/1.35 var(--texte); color: var(--craie); }
 .intro-recettes { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-.recette { width: 136px; padding: 10px 6px 12px; border-radius: 22px; background: #fff; border: 4px solid var(--encre); display: flex; flex-direction: column; align-items: center; gap: 2px; box-shadow: 0 4px 0 var(--encre); }
+/* Chaque plat : une case tracée à la craie. */
+.recette { width: 138px; padding: 8px 6px 10px; border: 3px dashed rgba(247, 241, 227, 0.55); border-radius: 5px 8px 4px 7px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .recette .plat { width: 104px; height: 96px; }
-.recette b { font: 400 21px/1.05 var(--titre); }
-.recette small { font: 700 14px/1.15 var(--texte); color: var(--encre-douce); }
-.recette.petite { width: 112px; }
+.recette b { font: 800 20px/1.1 var(--texte); color: var(--craie); }
+.recette small { font: 700 14px/1.15 var(--texte); color: var(--craie-douce); }
+.recette.petite { width: 114px; }
 .recette.petite .objet { width: 82px; height: 82px; object-fit: contain; }
-.intro-objectifs { display: flex; gap: 22px; font: 400 30px var(--titre); }
+.intro-objectifs { display: flex; gap: 24px; font: 900 30px var(--texte); color: var(--craie); }
 .intro-objectifs span { display: inline-flex; align-items: center; gap: 6px; }
 .etoiles-mini { display: inline-block; height: 32px; background: url('/img/etoile.webp') repeat-x left center / 32px 32px; }
 .etoiles-mini.e1 { width: 32px; }
 .etoiles-mini.e2 { width: 64px; }
 .etoiles-mini.e3 { width: 96px; }
 
-/* ——— Sauvegarde mise de côté (réglages) ——— */
-.recup { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; border: 4px solid var(--encre); border-radius: 24px; background: #fff3d6; box-shadow: 0 5px 0 var(--encre); }
-.recup h3 { margin: 0; font: 400 30px/1.05 var(--titre); color: var(--tomate-fonce); }
-.recup p { margin: 0; font: 700 21px/1.3 var(--texte); }
-.recup-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+/* ——— Sauvegarde mise de côté et « Ma partie » (réglages) : un encadré tracé à la craie ——— */
+.recup { display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 14px 18px 8px; border: 3px dashed rgba(247, 241, 227, 0.55); border-radius: 5px 8px 4px 7px; }
+.recup h3 { margin: 0; font: 400 32px/1.05 var(--titre); color: var(--moutarde); }
+.recup p { margin: 0; font: 700 21px/1.3 var(--texte); color: var(--craie); }
+.recup-actions { display: flex; flex-wrap: wrap; gap: 26px; }
 .recup-message:empty { display: none; }
-.recup.transfert { background: #fffaf0; }
-.recup.transfert h3 { color: var(--nuit); }
-.btn .badge-alerte { position: absolute; font-style: normal; top: -14px; right: -14px; width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--encre); background: var(--tomate); color: #fff; font: 400 24px/28px var(--titre); text-align: center; }
+
+/* ——— Paysage ——— */
+/* Titre : l'illustration et l'enseigne à gauche ; à droite, la table avec le pique-notes et l'ardoise du jour. */
+.paysage .titre-illustration { width: 770px; height: 810px; object-position: 50% 38%; }
+.paysage .enseigne { left: 70px; }
+.paysage .titre-table { left: 760px; top: 0; justify-content: center; padding-bottom: 170px; box-shadow: -10px 0 0 rgba(43, 43, 43, 0.28), -3px 0 0 var(--papier); }
+.paysage .titre-pique { margin-top: 40px; }
+/* Ardoise du jour : l'en-tête et le ticket à gauche, le menu du service à droite. */
+.paysage .intro-niveau { width: 1240px; display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: 'entete menu' 'ticket menu'; column-gap: 44px; align-items: center; justify-items: center; }
+.paysage .intro-entete { grid-area: entete; }
+.paysage .intro-menu { grid-area: menu; }
+.paysage .intro-pique { grid-area: ticket; }
