@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { actif, avancee, ecran, ouvrirAvec } from './aides';
-import { tropPetites } from './mesures';
+import { CUISINE_MIN, tropPetites } from './mesures';
 
 /**
  * Pixel 7, puis les petits téléphones encore courants : la scène 720 × 1400 y est plus réduite
@@ -14,15 +14,15 @@ const FORMATS: ReadonlyArray<readonly [string, { width: number; height: number }
 ];
 
 for (const [nom, taille] of FORMATS) {
-  test(`toutes les cibles au doigt font au moins 44 px CSS (${nom})`, async ({ page }) => {
+  test(`toutes les cibles au doigt font au moins 48 px CSS, 44 pour les cases de la cuisine (${nom})`, async ({ page }) => {
     if (taille) await page.setViewportSize(taille);
     await ouvrirAvec(page, avancee());
     await expect(actif(page).locator('[data-jouer]')).toBeVisible();
     await page.waitForTimeout(400);
     const fautes: Record<string, string[]> = {};
-    const relever = async (quoi: string, sel = 'button:not([disabled]), [role="button"]'): Promise<void> => {
+    const relever = async (quoi: string, sel = 'button:not([disabled]), [role="button"]', min = 48): Promise<void> => {
       await page.waitForTimeout(400); // fin du fondu d'entrée
-      fautes[quoi] = await tropPetites(page, sel);
+      fautes[quoi] = await tropPetites(page, sel, min);
     };
     await relever('titre');
     await actif(page).locator('[data-ouvrir-carte]').click({ force: true });
@@ -36,8 +36,9 @@ for (const [nom, taille] of FORMATS) {
     await page.goto('/?niveau=marche-3');
     await relever('fiche du service');
     await actif(page).locator('[data-commencer]').click({ force: true });
-    await relever('cuisine');
-    await actif(page).locator('.btn-rond.pause').click({ force: true });
+    await relever('cuisine', '[role="button"]', CUISINE_MIN);
+    await relever('pause du HUD', '.hud button');
+    await actif(page).locator('.btn-ardoisine.pause').click({ force: true });
     await relever('pause', '.voile:not(.fermee) button');
     // Un service court joué par le bot (temps accéléré) pour atteindre l'écran de résultat.
     await page.goto('/?niveau=toit-1&vitesse=16');
@@ -53,7 +54,7 @@ for (const [nom, taille] of FORMATS) {
     await actif(page).getByRole('button', { name: 'Réglages' }).click({ force: true });
     await expect.poll(() => ecran(page)).toBe('reglages');
     await relever('réglages');
-    expect(fautes).toEqual({ titre: [], carte: [], boutique: [], 'fiche du service': [], cuisine: [], pause: [], 'résultat': [], 'réglages': [] });
+    expect(fautes).toEqual({ titre: [], carte: [], boutique: [], 'fiche du service': [], cuisine: [], 'pause du HUD': [], pause: [], 'résultat': [], 'réglages': [] });
   });
 }
 

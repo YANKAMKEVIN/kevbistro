@@ -31,7 +31,7 @@ function mainFantome(): HTMLElement {
 }
 
 /**
- * Guidage du premier service : bulle du chef Kev, cible éclairée (le reste s'assombrit) et main
+ * Guidage du premier service : ardoise du chef Kev, cible éclairée (le reste s'assombrit) et main
  * fantôme qui montre où toucher. Le « quoi désigner » vient du module pur core/guide ; ici, seulement le DOM.
  */
 export class Tutoriel {
@@ -44,7 +44,7 @@ export class Tutoriel {
   private dernierePose = '';
 
   constructor(private readonly racine: HTMLElement, private readonly selecteur: (a: Action) => string) {
-    this.bulle = h('p', { class: 'tuto-bulle', 'aria-live': 'polite' });
+    this.bulle = h('p', { class: 'tuto-ardoise ardoise', 'aria-live': 'polite' });
     this.halo = h('div', { class: 'guide-halo cache', 'aria-hidden': 'true' });
     this.main = mainFantome();
     this.el = h('div', { class: 'tuto' }, h('img', { class: 'tuto-chef', src: url('chef_kev'), alt: 'Chef Kev' }), this.bulle);

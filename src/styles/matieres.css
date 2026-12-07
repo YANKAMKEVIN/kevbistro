@@ -1,0 +1,87 @@
+/* ——— Les trois matières du Kevbistro : l'ardoise, la nappe vichy, le papier de ticket ———
+   Tout est dessiné en CSS (dégradés fixes, aucune image ajoutée, aucun filtre). */
+:root {
+  /* Vichy : deux bandes rouges translucides qui se croisent (là où elles se recouvrent, le carreau fonce). */
+  --vichy-motif:
+    linear-gradient(90deg, rgba(192, 57, 43, 0.52) 50%, transparent 50%),
+    linear-gradient(0deg, rgba(192, 57, 43, 0.52) 50%, transparent 50%);
+  /* Poussière de craie : quelques traces d'éponge, fixes. */
+  --ardoise-poussiere:
+    radial-gradient(ellipse 60% 22% at 22% 12%, rgba(247, 241, 227, 0.07), transparent 70%),
+    radial-gradient(ellipse 50% 30% at 82% 78%, rgba(247, 241, 227, 0.06), transparent 70%),
+    radial-gradient(ellipse 40% 12% at 60% 40%, rgba(247, 241, 227, 0.035), transparent 70%);
+}
+
+/* Nappe vichy : la table sur laquelle tout est posé. */
+.nappe {
+  --carreau: 36px;
+  background-color: var(--nappe);
+  background-image: var(--vichy-motif);
+  background-size: calc(var(--carreau) * 2) calc(var(--carreau) * 2);
+}
+
+/* Ardoise encadrée de bois : tous les panneaux de menu. */
+.ardoise {
+  position: relative;
+  border: 10px solid var(--bois);
+  border-radius: 6px;
+  background-color: var(--ardoise);
+  background-image: var(--ardoise-poussiere);
+  color: var(--craie);
+  box-shadow:
+    inset 0 0 0 2px rgba(0, 0, 0, 0.45),
+    inset 0 0 26px rgba(0, 0, 0, 0.5),
+    0 0 0 2px #5a3418,
+    0 16px 28px -10px rgba(0, 0, 0, 0.55);
+}
+/* Titre d'ardoise : Lobster à la craie, souligné d'un trait de craie moutarde qui s'écrit tout seul. */
+.ardoise-titre { position: relative; margin: 0; align-self: flex-start; padding: 0 6px 16px; font: 400 62px/1.05 var(--titre); color: var(--craie); text-align: left; }
+.ardoise-titre .trait-craie { position: absolute; left: 0; bottom: 0; width: calc(100% + 8px); height: 14px; color: var(--moutarde); }
+.ardoise-sur-titre { align-self: flex-start; margin: 0; font: 800 22px/1.2 var(--texte); letter-spacing: 3px; text-transform: uppercase; color: var(--craie-douce); }
+
+/* Trait de craie (SVG, voir habillage/craie.ts) : il se trace à l'apparition. */
+.trait-craie { display: block; width: 100%; height: 12px; overflow: visible; pointer-events: none; }
+.trait-craie path { fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; animation: craie-ecrit 0.7s 0.25s cubic-bezier(0.4, 0, 0.3, 1) backwards; }
+@keyframes craie-ecrit { from { stroke-dashoffset: 1; } }
+
+/* Ligne de carte : un libellé, des points de conduite, une valeur (comme sur un menu). */
+.ligne-carte { display: flex; align-items: baseline; gap: 10px; width: 100%; font: 800 26px/1.3 var(--texte); }
+.ligne-carte > span { flex: none; max-width: 78%; }
+.ligne-carte > b { flex: none; font: 900 28px/1 var(--texte); font-variant-numeric: tabular-nums; }
+.ligne-carte::before { content: ''; order: 1; flex: 1; min-width: 20px; align-self: flex-end; margin-bottom: 7px; border-bottom: 4px dotted currentColor; opacity: 0.55; }
+.ligne-carte > b { order: 2; }
+.ligne-carte > img { flex: none; align-self: center; width: 38px; height: 38px; object-fit: contain; }
+
+/* Papier de ticket : bord du bas dentelé (arraché à la caisse). */
+.papier {
+  position: relative;
+  background-color: var(--papier);
+  color: var(--encre);
+  box-shadow: 0 14px 22px -12px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(43, 43, 43, 0.08);
+}
+.papier::after, .btn-ticket::after, .souche::after, .bon::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 1px);
+  height: var(--dent, 9px);
+  background: conic-gradient(from -45deg at 50% 100%, var(--papier) 90deg, transparent 0) 50% 0 / calc(var(--dent, 9px) * 2) var(--dent, 9px) repeat-x;
+  pointer-events: none;
+}
+.papier-pointilles { width: 100%; height: 0; margin: 0; border: 0; border-top: 3px dashed rgba(43, 43, 43, 0.45); }
+
+/* Pique-notes : la tige de métal qui traverse le haut du ticket ; le ticket s'y balance doucement. */
+.pique-notes { position: relative; display: inline-flex; }
+.pique { position: absolute; z-index: 2; left: 50%; top: -46px; width: 8px; height: 70px; margin-left: -4px; border-radius: 4px 4px 2px 2px; background: linear-gradient(90deg, #6f6f6f, #f2f2f2 45%, #5f5f5f); box-shadow: 0 0 0 1px rgba(43, 43, 43, 0.55), 3px 4px 0 rgba(0, 0, 0, 0.22); pointer-events: none; }
+.pique::before { content: ''; position: absolute; left: 50%; top: -9px; width: 17px; height: 17px; margin-left: -8.5px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffffff, #9a9a9a 60%, #5f5f5f); box-shadow: 0 0 0 1px rgba(43, 43, 43, 0.55); }
+.pique::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 15px; height: 9px; margin-left: -7.5px; border-radius: 50%; background: rgba(43, 43, 43, 0.55); }
+/* Un courant d'air toutes les six secondes : le ticket oscille, s'amortit, puis reste immobile (on le touche sans le poursuivre). */
+.pique-balance { display: inline-flex; transform-origin: 50% 22px; animation: ticket-balance 6s ease-in-out infinite; }
+@keyframes ticket-balance { 0%, 58%, 100% { transform: rotate(0deg); } 66% { transform: rotate(2deg); } 74% { transform: rotate(-1.5deg); } 82% { transform: rotate(0.9deg); } 90% { transform: rotate(-0.4deg); } }
+
+/* Mouvements d'habillage coupés quand le joueur demande moins d'animations. */
+@media (prefers-reduced-motion: reduce) {
+  .pique-balance, .bon { animation: none !important; }
+  .trait-craie path { animation: none !important; stroke-dashoffset: 0; }
+}

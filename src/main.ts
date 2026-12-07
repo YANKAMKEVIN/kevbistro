@@ -1,8 +1,10 @@
-import '@fontsource/lilita-one/400.css';
+import './styles/polices.css';
 import '@fontsource/nunito/600.css';
 import '@fontsource/nunito/800.css';
 import '@fontsource/nunito/900.css';
 import './styles/base.css';
+import './styles/matieres.css';
+import './styles/boutons.css';
 import './styles/ui.css';
 import './styles/ecrans.css';
 import './styles/jeu.css';

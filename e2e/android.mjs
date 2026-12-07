@@ -15,7 +15,7 @@ import { back, check, diag, finish, homeAndBack, inForeground, launch, measureFp
 const APK = process.argv[2] || 'android/app/build/outputs/apk/debug/app-debug.apk';
 /** Écran actif (pendant un fondu, l'ancien écran reste un instant dans la page). */
 const A = '.ecran:not(.sortie) ';
-const pieces = (page) => page.evaluate(() => Number(document.querySelector('.ecran:not(.sortie) .pastille-pieces .hud-valeur')?.textContent || 0));
+const pieces = (page) => page.evaluate(() => Number(document.querySelector('.ecran:not(.sortie) .souche-pieces .hud-valeur')?.textContent || 0));
 
 // Prédicats exécutés dans la page : ils ne dépendent que de leur argument.
 /** Écran `nom`, sans fenêtre par-dessus. */
@@ -60,9 +60,9 @@ try {
   await until(page, 'le jeu démarre', () => window.__kevbistro?.ecran() === 'titre' && !!document.querySelector('[data-jouer]') && !document.getElementById('chargement'), 120000);
   check(true, `appli ouverte et écran titre affiché en ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   // Charge les polices depuis les fichiers de l'appli (elles ne sont lues qu'à leur premier usage).
-  await page.evaluate(() => Promise.all(['400 20px "Lilita One"', '800 20px Nunito'].map((f) => document.fonts.load(f))).then(() => document.fonts.ready)).catch(() => {});
+  await page.evaluate(() => Promise.all(['400 20px Lobster', '800 20px Nunito'].map((f) => document.fonts.load(f))).then(() => document.fonts.ready)).catch(() => {});
   check(
-    await page.evaluate(() => ['Lilita One', 'Nunito'].every((n) => [...document.fonts].some((f) => f.family.replace(/"/g, '') === n && f.status === 'loaded'))),
+    await page.evaluate(() => ['Lobster', 'Nunito'].every((n) => [...document.fonts].some((f) => f.family.replace(/"/g, '') === n && f.status === 'loaded'))),
     'polices embarquées chargées (hors ligne)',
   );
   check(await page.evaluate(() => window.Capacitor?.isNativePlatform() && document.documentElement.classList.contains('natif')), 'pont natif Capacitor actif');
@@ -74,7 +74,7 @@ try {
   await toucherVers(page, 'text=Réglages', 'réglages au toucher', auCalme, 'reglages');
   await retourVers(page, 'retour depuis les réglages : titre', auCalme, 'titre');
 
-  // Premier service : la présentation reste ouverte au retour (on lit les recettes), puis « C'est parti ! ».
+  // Premier service : la présentation reste ouverte au retour (on lit les recettes), puis « Ouvrir le service ».
   await toucherVers(page, `${A}[data-jouer]`, 'premier service : présentation', () => window.__kevbistro.ecran() === 'jeu' && !!document.querySelector('[data-commencer]'));
   await shot('2-presentation');
   await back();

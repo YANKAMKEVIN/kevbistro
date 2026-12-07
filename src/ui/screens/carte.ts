@@ -4,7 +4,9 @@ import { etoilesTotales, lieuDebloque, niveauDebloque } from '../../core/save/pr
 import type { App, Ecran, Route } from '../app';
 import { url } from '../assets';
 import { audio } from '../audio';
-import { bouton, h } from '../dom';
+import { h } from '../dom';
+import { ligneCraie } from '../habillage/craie';
+import { souche } from '../habillage/ticket';
 
 /** Positions des étapes sur la carte (scène 720 × 1400), du bas vers le haut. */
 const POSITIONS: readonly [number, number][] = [
@@ -58,7 +60,7 @@ export function ecranCarte(app: App, route: Route): Ecran {
   const panneaux = LIEUX.map((l, i) => {
     const y = BANDEAUX[i] ?? 700;
     const ouvert = lieuDebloque(s, l.id);
-    const el = h('div', { class: `panneau-lieu ${ouvert ? '' : 'ferme'}` },
+    const el = h('div', { class: `panneau-lieu papier ${ouvert ? '' : 'ferme'}` },
       h('b', { text: l.nom }),
       h('small', { text: ouvert ? l.sousTitre : `${l.etoilesRequises} étoiles pour ouvrir` }));
     el.style.top = `${y}px`;
@@ -72,10 +74,10 @@ export function ecranCarte(app: App, route: Route): Ecran {
     ...panneaux,
     ...etapes,
     h('header', { class: 'barre-haut' },
-      h('button', { class: 'btn-rond retour', type: 'button', 'aria-label': 'Retour', 'data-retour': '' }),
-      h('div', { class: 'pastille' }, h('img', { src: url('etoile'), alt: '' }), h('span', { class: 'hud-valeur', text: String(etoilesTotales(s)) })),
-      h('div', { class: 'pastille' }, h('img', { src: url('piece'), alt: '' }), h('span', { class: 'hud-valeur', text: String(s.pieces) })),
-      bouton('Boutique', 'btn-creme petit', () => app.aller({ ecran: 'boutique' }), { 'data-boutique': '' })),
+      h('button', { class: 'btn-ardoisine retour', type: 'button', 'aria-label': 'Retour', 'data-retour': '' }),
+      souche(url('etoile'), h('span', { class: 'hud-valeur', text: String(etoilesTotales(s)) })),
+      souche(url('piece'), h('span', { class: 'hud-valeur', text: String(s.pieces) })),
+      ligneCraie('Boutique', () => app.aller({ ecran: 'boutique' }), { 'data-boutique': '' })),
   );
   el.querySelector('.retour')?.addEventListener('click', () => app.aller({ ecran: 'titre' }));
   return { el };

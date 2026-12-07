@@ -63,7 +63,7 @@ test('service complet au doigt (événements tactiles réels), du titre au résu
   await page.waitForTimeout(400);
   await doigt.toucher(commencer);
   await expect.poll(() => page.evaluate(() => window.__kevbistro.enCours())).toBe(true);
-  await expect(actif(page).locator('.tuto-bulle')).toContainText('Bienvenue');
+  await expect(actif(page).locator('.tuto-ardoise')).toContainText('Bienvenue');
 
   const debut = Date.now();
   let interceptions = 0;

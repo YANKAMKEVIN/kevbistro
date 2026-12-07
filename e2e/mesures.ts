@@ -5,10 +5,13 @@ import { actif } from './aides';
  * Cibles au doigt : pour chaque bouton visible, on mesure la zone réellement touchable
  * en balayant depuis son centre avec elementFromPoint (le navigateur fait le test de visée, donc
  * une zone agrandie par ::before compte, et un voisin qui recouvre la cible la réduit).
+ * `min` : 48 px CSS pour les menus et le HUD ; les cases de la cuisine (grill, assiettes), elles, gardent
+ * leur plancher de 44 px sur les plus petits téléphones (voir CUISINE_MIN).
  */
-export async function tropPetites(page: Page, selecteur: string): Promise<string[]> {
-  return actif(page).locator(selecteur).evaluateAll((els) => {
-    const MIN = 44;
+export const CUISINE_MIN = 44;
+
+export async function tropPetites(page: Page, selecteur: string, min = 48): Promise<string[]> {
+  return actif(page).locator(selecteur).evaluateAll((els, MIN) => {
     const touche = (e: Element, x: number, y: number): boolean => {
       const t = document.elementFromPoint(x, y);
       if (!t) return false;
@@ -34,7 +37,7 @@ export async function tropPetites(page: Page, selecteur: string): Promise<string
       if (h < MIN || l < MIN) fautes.push(`${(e.getAttribute('aria-label') ?? e.textContent ?? '').trim().slice(0, 30)} : ${l}×${h}`);
     }
     return fautes;
-  });
+  }, min);
 }
 
 /** Sélecteur de toutes les cibles tactiles d'un écran. */
@@ -75,8 +78,8 @@ export async function textesPeuLisibles(page: Page, seuil = 4.5): Promise<string
         if (fond[3] >= 1) break;
       }
       if (opacite < 0.05) continue;
-      // Sans fond opaque trouvé : la nuit de la scène (les illustrations sont assombries par un dégradé nuit).
-      let fond: C = [35, 50, 79, 1];
+      // Sans fond opaque trouvé : l'ardoise de la scène.
+      let fond: C = [43, 43, 43, 1];
       for (let i = couches.length - 1; i >= 0; i--) fond = sur(couches[i]!, fond);
       const encre = rgba(style.color);
       encre[3] *= opacite;
